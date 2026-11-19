@@ -3,19 +3,366 @@ title: "11. Pointeurs et fonctions II"
 weight: 11
 ---
 
-# CHAPITRE 11 : POINTEURS ET FONCTIONS II
+# CHAPITRE 11 : Pointeurs et fonctions II
 
-## Cours
-{{< pdf src="/pdfs/1242.1.11_Fonctions_II.pdf" >}}
+## Slides
+{{<slides "https://he-arc.github.io/1242.1-Langage_C-SLIDES/11_Fonctions_II.html">}}
 
-## Quiz
-[QUIZZ FONCTIONS II](https://cyberlearn.hes-so.ch/mod/quiz/view.php?id=762045)
+[Version imprimable (faire CTRL+P)](https://he-arc.github.io/1242.1-Langage_C-SLIDES/11_Fonctions_II.html?print-pdf)
 
-## Tableaux 2D
-### Tableaux 2D statiques
-#### 1ère et 2nde dimensions fixes et connues à la compilation
+## Squelette à remplir
+{{<a_faire>}}
+Remplir le squelette suivant au fur et à mesure du cours.
+{{</a_faire>}}
+<!-- SNIPPET:BEGIN source_file=chap11.c id=1242.1_Skeletons_11_chap11.c -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `chap11.c`**
+
 ```c
 #include <stdio.h>
+#include <stdlib.h>
+#include <stdarg.h>
+
+// CHAPTER 11
+int main(void)
+{
+	// 1)
+	// Create a double variable and initialize it
+	// Then create a pointer and initialize it to the address of the double variable
+	// Finally, create a pointer to pointer and initialize it to the address of the pointer above.
+	// Experiment
+
+	// 2)
+	// Create an array and use pointer to reference different element in this array (ptr + n, ptr++, etc.).
+
+	// 3)
+	// Same as in 2) but using subtraction
+
+	// 4)
+	// Change main input parameters to accept values from OS
+
+	// 5)
+	// Use a char * as an input in a function, then print it.
+
+	// 6) Experiment with variadic functions in C
+	// => What happens when using va_start without using the last named argument?
+
+	// 7) Create a function that returns a pointer to a local variable
+	// => what error do you get?
+
+	// 8) WRONG Create a function that returns a pointer to a local string
+	// => what error do you get?
+	// => what should you do instead?
+
+	// 9) Use pointers to functions for callbacks (see course)
+
+	return 0;
+}
+```
+<!-- SNIPPET:END -->
+
+## Exemples
+
+### 11.01 : comment un programme reçoit-il ses arguments et ses variables d'environnement ?
+<!-- SNIPPET:BEGIN source_file=01_MainParameters.c id=1242.1_Exemples_11.01_FunctionsII_01_MainParameters.c -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `01_MainParameters.c`**
+
+```c
+// Author: FRT
+// Date: 01.02.06
+
+#include <stdio.h>
+
+int main(int argc, char *argv[], char *env[])
+{
+	int i;
+	int return_value;
+
+	printf("Argc = %d\n\n", argc);
+
+	printf("\nCommand line %d parameters are:\n\n", argc);
+	for (i = 0; i < argc; i++)
+	{
+		printf("  argv[%d] : %s\n", i, argv[i]);
+	}
+
+	printf("\nCommand line %d parameters are:\n\n", argc);
+	i = 0;
+	while (argv[i] != NULL)
+	{
+		printf("  argv[%d] : %s\n", i, argv[i]);
+		i++;
+	}
+
+	printf("\nEnvironment variables are:\n\n");
+	i = 0;
+	while (env[i] != NULL)
+	{
+		printf("   env[%d] : %s\n", i, env[i]);
+		i++;
+	}
+
+	if (argc > 3)
+	{
+		sscanf(argv[2], "%d", &return_value); // convert from string to integer
+	}
+	else
+	{
+		return_value = 0;
+	}
+	printf("--> returned value %d\n", return_value);
+
+	return return_value;
+}
+```
+<!-- SNIPPET:END -->
+
+{{< a_noter >}}
+Cet exemple n'est pas exécuté ici : il affiche toutes les variables d'environnement de la machine. Lancé avec **`.\01_MainParameters.exe p1 0 p2 2`**, il affiche **`argc`** (5), puis **`argv[0]`** à **`argv[4]`**, et renvoie au système la valeur de **`argv[2]`** (ici **`0`**). Le 3<sup>e</sup> paramètre **`char *env[]`** de **`main`** n'est pas prévu par la norme C : gcc et MSVC l'acceptent, **`getenv()`** est la manière portable de lire une variable d'environnement.
+{{< /a_noter >}}
+
+### 11.04 : comment appeler une fonction à travers un pointeur de fonction ?
+<!-- SNIPPET:BEGIN source_file=04_SimpleFunctionPointer.c id=1242.1_Exemples_11.01_FunctionsII_04_SimpleFunctionPointer.c run=true -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `04_SimpleFunctionPointer.c`**
+
+```c
+#include <stdio.h>
+
+void f1(void);
+void f2(void);
+void f3(void);
+void f4(int);
+
+int main(void)
+{
+	void (*ptr_fct_void)(void);
+	void (*ptr_fct_int)(int);
+
+	ptr_fct_void = f1;
+	(*ptr_fct_void)();
+
+	ptr_fct_void = f2;
+	(*ptr_fct_void)();
+
+	ptr_fct_void = f3;
+	ptr_fct_void();
+
+	ptr_fct_int = f4;
+	(*ptr_fct_int)(3);
+	(*ptr_fct_int)(2);
+
+#ifdef ASK_FUNCTION_ADDRESS
+	// Converting a function pointer to void * is not portable (-Wpedantic), and
+	// calling a function at an address typed by the user is undefined behavior if the address is wrong.
+	printf("F1 %p\n", (void *)f1);
+	printf("F2 %p\n", (void *)f2);
+	printf("F3 %p\n", (void *)f3);
+	printf("Please enter needed function (enter its address):\n");
+	void *address = NULL;
+	scanf("%p", &address);
+	ptr_fct_void = (void (*)(void))address;
+	(*ptr_fct_void)();
+#endif
+
+	return 0;
+}
+
+void f1(void)
+{
+	printf("Executing %s \n", __func__);
+}
+
+void f2(void)
+{
+	printf("Executing %s \n", __func__);
+}
+
+void f3(void)
+{
+	printf("Executing %s \n", __func__);
+}
+
+void f4(int j)
+{
+	printf("Executing %s(%d) \n", __func__, j);
+}
+```
+
+**Compilation et exécution**
+
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 04_SimpleFunctionPointer.exe 04_SimpleFunctionPointer.c
+$ ./04_SimpleFunctionPointer.exe
+Executing f1 
+Executing f2 
+Executing f3 
+Executing f4(3) 
+Executing f4(2)
+```
+<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<!-- SNIPPET:END -->
+
+{{< attention >}}
+La partie sous **`#ifdef ASK_FUNCTION_ADDRESS`** n'est compilée qu'avec **`-DASK_FUNCTION_ADDRESS`**. Elle affiche l'adresse des fonctions et appelle celle dont on saisit l'adresse : convertir un pointeur de fonction en **`void *`** n'est pas portable (gcc le refuse avec **`-Wpedantic`**), et appeler une adresse fausse est un comportement indéfini (UB).
+{{< /attention >}}
+
+### 11.05 : comment utiliser un tableau de pointeurs de fonctions ?
+<!-- SNIPPET:BEGIN source_file=05_ArrayFunctionPointer.c id=1242.1_Exemples_11.01_FunctionsII_05_ArrayFunctionPointer.c run=true -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `05_ArrayFunctionPointer.c`**
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+void  f1(void);
+void  f2(void);
+void  f3(void);
+void  f4(void);
+
+// typedef void (*fptrTy)();
+
+int main(void)
+{
+	// fptrTy ftab[4]; // Declaration of an array of pointers
+	void (*ftab[4])();
+
+	ftab[0] = f1;
+	ftab[1] = f3;
+	ftab[2] = f2;
+	ftab[3] = f4;
+
+	int i;
+	for (i = 0; i < 4; i++)
+	{
+		(*ftab[i])();
+	}
+
+	//ftab[3]();
+	//*ftab[3]()
+
+	return 0;
+}
+
+
+void f1(void)
+{
+	printf("Executing %s \n", __func__);
+}
+
+void f2(void)
+{
+	printf("Executing %s \n", __func__);
+}
+
+void f3(void)
+{
+	printf("Executing %s \n", __func__);
+}
+
+void f4(void)
+{
+	printf("Executing %s \n", __func__);
+}
+```
+
+**Compilation et exécution**
+
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 05_ArrayFunctionPointer.exe 05_ArrayFunctionPointer.c
+$ ./05_ArrayFunctionPointer.exe
+Executing f1 
+Executing f3 
+Executing f2 
+Executing f4
+```
+<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<!-- SNIPPET:END -->
+
+### 11.06 : peut-on soustraire deux pointeurs sur `void` ou deux pointeurs de fonctions ?
+<!-- SNIPPET:BEGIN source_file=06_VoidPointerArithmetic.c id=1242.1_Exemples_11.01_FunctionsII_06_VoidPointerArithmetic.c run=true -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `06_VoidPointerArithmetic.c`**
+
+```c
+#include <stdio.h>
+
+int f1(void)
+{
+  return 99;
+}
+
+int f2(void)
+{
+  return 199;
+}
+
+int main(void)
+{
+  int tab[4] = {1, 2, 3, 4};
+  void *p1 = tab + 1;
+  void *p2 = tab + 3;
+
+  // error: pointer of type 'void *' used in subtraction
+  // int i = p2 - p1;
+  // OK once converted back to the pointed type
+  printf("(int *)p2 - (int *)p1 = %td\n", (int *)p2 - (int *)p1);
+
+  int (*f1_ptr)(void) = f1;
+  int (*f2_ptr)(void) = f2;
+
+  // error: pointer to a function used in subtraction
+  // int j = f2 - f1;
+  // OK: calling the functions through their pointers
+  printf("f1_ptr() = %d, f2_ptr() = %d\n", f1_ptr(), f2_ptr());
+
+  return 0;
+}
+```
+
+**Compilation et exécution**
+
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 06_VoidPointerArithmetic.exe 06_VoidPointerArithmetic.c
+$ ./06_VoidPointerArithmetic.exe
+(int *)p2 - (int *)p1 = 2
+f1_ptr() = 99, f2_ptr() = 199
+```
+<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<!-- SNIPPET:END -->
+
+{{< a_noter >}}
+gcc refuse les deux soustractions en commentaire : l'arithmétique des pointeurs compte en éléments, elle n'a pas de sens pour **`void *`** (pas de taille d'élément) ni pour un pointeur de fonction. Converti en **`int *`**, **`p2 - p1`** donne bien 2 éléments.
+{{< /a_noter >}}
+
+### 11.98 : comment passer un tableau 2D à une fonction ?
+<!-- SNIPPET:BEGIN source_file=98_2DArrays.c id=1242.1_Exemples_11.01_FunctionsII_98_2DArrays.c run=true -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `98_2DArrays.c`**
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
 
 // gcc error: variable-sized object may not be initialized
 // const int N = 9;
@@ -23,17 +370,95 @@ weight: 11
 #define N 2
 #define M 2
 
+// PROS:
+//
+// CONS:
+//   - Not generic: will only work with "hardcoded" first AND second dimensions
 void init_static_2d_array_V1(int array[N][M], int nb_rows, int nb_cols);
 void print_static_2d_array_V1(int array[N][M], int nb_rows, int nb_cols);
 
+// PROS:
+//
+// CONS:
+//   - Not generic: will only work with "hardcoded" second dimension (* x M arrays).
+void init_static_2d_array_V2(int array[][M], int nb_rows, int nb_cols);
+void print_static_2d_array_V2(int array[][M], int nb_rows, int nb_cols);
+
+// PROS:
+//  - Generic: will work with any 2D array
+// CONS:
+//  - Cast is needed
+//  - Pointer arithmetic needed
+//  - OR we must handle the first dimension ourselves
+void init_static_2d_array_V3(int *array, int nb_rows, int nb_cols);
+void print_static_2d_array_V3(int *array, int nb_rows, int nb_cols);
+
+// PROS:
+//  - Generic: will work with any 2D array
+//  - Use array formalism (somehow)
+// CONS:
+//  - Cast ARE needed
+//  - Complex casts are needed
+//  - Pointers still there
+void init_static_2d_array_V4(int *array, int nb_rows, int nb_cols);
+void print_static_2d_array_V4(int *array, int nb_rows, int nb_cols);
+
+// PROS:
+//  - Generic: will work with any 2D array
+//  - Easy: use array formalism
+// CONS:
+//  - C99 or later
+//  - Sized must be passed before the array
+void init_vla_2d_array(int nb_rows, int nb_cols, int array[nb_rows][nb_cols]);
+void print_vla_2d_array(int nb_rows, int nb_cols, int array[nb_rows][nb_cols]);
+
+int **create_dynamic_2d_array(int nb_rows, int nb_cols);
+void destroy_dynamic_2d_array(int **array, int nb_rows); // cols not needed here
+void init_dynamic_2d_array(int **dynamic_array, int nb_rows, int nb_cols);
+void print_dynamic_2d_array(int **dynamic_array, int nb_rows, int nb_cols);
+
+const int VLA_N = 3;
+const int VLA_M = 3;
+
 int main(void)
-{  
+{
   // Dimensions are known at compile time
   // => Static array
   // => Can be initialized
   int static_2d_array[N][M] = {0};
   init_static_2d_array_V1(static_2d_array, N, M);
   print_static_2d_array_V1(static_2d_array, N, M);
+
+  init_static_2d_array_V2(static_2d_array, N, M);
+  print_static_2d_array_V2(static_2d_array, N, M);
+
+  // Cast is needed to cast from int (*)[M] to int *
+  init_static_2d_array_V3((int*)static_2d_array, N, M);
+  print_static_2d_array_V3((int*)static_2d_array, N, M);
+
+  // Cast is needed to cast from int (*)[M] to int *
+  init_static_2d_array_V4((int*)static_2d_array, N, M);
+  print_static_2d_array_V4((int*)static_2d_array, N, M);
+
+  // gcc error: variable-sized object may not be initialized
+  // Dimensions are known at runtime
+  // => Variable Length Array (VLA)
+  // => Cannot be initialized
+  // int vla_2d_array[VLA_N][VLA_M] = {0};
+
+  int vla_2d_array[VLA_N][VLA_M];
+
+  init_vla_2d_array(VLA_N, VLA_M, vla_2d_array);
+  print_vla_2d_array(VLA_N, VLA_M, vla_2d_array);
+
+  // Static arrays can be interpreted as VLA if needed
+  init_vla_2d_array(N, M, static_2d_array);
+  print_vla_2d_array(N, M, static_2d_array);
+
+  int **dynamic_array = create_dynamic_2d_array(9, 5);
+  init_dynamic_2d_array(dynamic_array, 9, 5);
+  print_dynamic_2d_array(dynamic_array, 9, 5);
+  destroy_dynamic_2d_array(dynamic_array, 9);
 
   return 0;
 }
@@ -42,7 +467,7 @@ void init_static_2d_array_V1(int array[N][M], int nb_rows, int nb_cols)
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       array[i][j] = 10*i + j;
     }
@@ -61,49 +486,12 @@ void print_static_2d_array_V1(int array[N][M], int nb_rows, int nb_cols)
   }
   printf("\n");
 }
-```
-
-{{< hint info >}}
-**AVANTAGES :**
-- Fonctionne avec les anciennes versions de C.
-{{< /hint >}}
-
-{{< hint danger >}}
-**INCONVÉNIENTS :**
-- Solution non-générique. Elle ne fonctionne que pour des tableaux 2D de taille N x M.
-{{< /hint >}}
-
-#### 2nde dimension fixe et connue à la compilation
-```c
-#include <stdio.h>
-
-// gcc error: variable-sized object may not be initialized
-// const int N = 9;
-// const int M = 10;
-#define N 2
-#define M 2
-
-void init_static_2d_array_V2(int array[][M], int nb_rows, int nb_cols);
-void print_static_2d_array_V2(int array[][M], int nb_rows, int nb_cols);
-
-int main(void)
-{  
-  // Dimensions are known at compile time
-  // => Static array
-  // => Can be initialized
-  int static_2d_array[N][M] = {0};
-
-  init_static_2d_array_V2(static_2d_array, N, M);
-  print_static_2d_array_V2(static_2d_array, N, M);
-
-  return 0;
-}
 
 void init_static_2d_array_V2(int array[][M], int nb_rows, int nb_cols)
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       array[i][j] = 10*i + j;
     }
@@ -114,7 +502,7 @@ void print_static_2d_array_V2(int array[][M], int nb_rows, int nb_cols)
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       printf("%d\t", array[i][j]);
     }
@@ -122,50 +510,12 @@ void print_static_2d_array_V2(int array[][M], int nb_rows, int nb_cols)
   }
   printf("\n");
 }
-```
-
-{{< hint info >}}
-**AVANTAGES :**
-- Fonctionne avec les anciennes versions de C.
-{{< /hint >}}
-
-{{< hint danger >}}
-**INCONVÉNIENTS :**
-- Solution non-générique. Elle ne fonctionne que pour des tableaux 2D de taille * x M.
-{{< /hint >}}
-
-#### Utilisation de pointeurs
-```c
-#include <stdio.h>
-
-// gcc error: variable-sized object may not be initialized
-// const int N = 9;
-// const int M = 10;
-#define N 2
-#define M 2
-
-void init_static_2d_array_V3(int *array, int nb_rows, int nb_cols);
-void print_static_2d_array_V3(int *array, int nb_rows, int nb_cols);
-
-int main(void)
-{  
-  // Dimensions are known at compile time
-  // => Static array
-  // => Can be initialized
-  int static_2d_array[N][M] = {0};
-
-  // Cast is needed to cast from int (*)[M] to int *
-  init_static_2d_array_V3((int*)static_2d_array, N, M);
-  print_static_2d_array_V3((int*)static_2d_array, N, M);
-
-  return 0;
-}
 
 void init_static_2d_array_V3(int *array, int nb_rows, int nb_cols)
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       *(array + i*nb_cols + j) = 10*i + j;
     }
@@ -176,7 +526,7 @@ void print_static_2d_array_V3(int *array, int nb_rows, int nb_cols)
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       // printf("%d\t", *(array + i*nb_cols + j));
       // **OR**
@@ -186,46 +536,6 @@ void print_static_2d_array_V3(int *array, int nb_rows, int nb_cols)
   }
   printf("\n");
 }
-```
-
-{{< hint info >}}
-**AVANTAGES :**
-- Fonctionne avec les anciennes versions de C.
-- Solution générique.
-{{< /hint >}}
-
-{{< hint danger >}}
-**INCONVÉNIENTS :**
-- Solution plus complexe car on utilise des pointeurs.
-- Il faut caster le tableau au moment de l'appel aux fonctions.
-{{< /hint >}}
-
-#### [AVANCÉ] Utilisation de pointeurs avec formalisme tableau
-```c
-#include <stdio.h>
-
-// gcc error: variable-sized object may not be initialized
-// const int N = 9;
-// const int M = 10;
-#define N 2
-#define M 2
-
-void init_static_2d_array_V4(int *array, int nb_rows, int nb_cols);
-void print_static_2d_array_V4(int *array, int nb_rows, int nb_cols);
-
-int main(void)
-{  
-  // Dimensions are known at compile time
-  // => Static array
-  // => Can be initialized
-  int static_2d_array[N][M] = {0};
-
-  // Cast is needed to cast from int (*)[M] to int *
-  init_static_2d_array_V4((int*)static_2d_array, N, M);
-  print_static_2d_array_V4((int*)static_2d_array, N, M);
-
-  return 0;
-}
 
 void init_static_2d_array_V4(int *array, int nb_rows, int nb_cols)
 {
@@ -233,7 +543,7 @@ void init_static_2d_array_V4(int *array, int nb_rows, int nb_cols)
 
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       (*p_array)[i][j] = 10*i + j;
     }
@@ -246,7 +556,7 @@ void print_static_2d_array_V4(int *array, int nb_rows, int nb_cols)
 
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       printf("%d\t", (*p_array)[i][j]);
     }
@@ -254,50 +564,12 @@ void print_static_2d_array_V4(int *array, int nb_rows, int nb_cols)
   }
   printf("\n");
 }
-```
-
-{{< hint info >}}
-**AVANTAGES :**
-- Fonctionne avec les anciennes versions de C.
-- Solution générique.
-- On peut utiliser le formalisme tableau.
-{{< /hint >}}
-
-{{< hint danger >}}
-**INCONVÉNIENTS :**
-- Solution encore plus complexe car il faut faire des casts.
-- Il faut caster le tableau au moment de l'appel aux fonctions.
-{{< /hint >}}
-
-### Tableaux 2D de taille variable (VLAs)
-#### Solution générique
-```c
-#include <stdio.h>
-
-const int VLA_N = 3;
-const int VLA_M = 3;
-
-int main(void)
-{  
-  // gcc error: variable-sized object may not be initialized
-  // Dimensions are known at runtime
-  // => Variable Length Array (VLA)
-  // => Cannot be initialized
-  // int vla_2d_array[VLA_N][VLA_M] = {0};
-
-  int vla_2d_array[VLA_N][VLA_M];
-
-  init_vla_2d_array(VLA_N, VLA_M, vla_2d_array);
-  print_vla_2d_array(VLA_N, VLA_M, vla_2d_array);
-
-  return 0;
-}
 
 void init_vla_2d_array(int nb_rows, int nb_cols, int array[nb_rows][nb_cols])
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       array[i][j] = 10*i + j;
     }
@@ -308,46 +580,13 @@ void print_vla_2d_array(int nb_rows, int nb_cols, int array[nb_rows][nb_cols])
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       printf("%d\t", array[i][j]);
     }
     printf("\n");
   }
   printf("\n");
-}
-```
-
-{{< hint info >}}
-**AVANTAGES :**
-- Solution générique.
-- Solution intuitive et simple.
-{{< /hint >}}
-
-{{< hint danger >}}
-**INCONVÉNIENTS :**
-- C99 ou ultérieure uniquement.
-- Il faut passer les dimensions du tableau avant le tableau.
-{{< /hint >}}
-
-### Tableaux 2D dynamiques
-```c
-#include <stdio.h>
-#include <stdlib.h>
-
-int **create_dynamic_2d_array(int nb_rows, int nb_cols);
-void destroy_dynamic_2d_array(int **array, int nb_rows); // cols not needed here
-void init_dynamic_2d_array(int **dynamic_array, int nb_rows, int nb_cols);
-void print_dynamic_2d_array(int **dynamic_array, int nb_rows, int nb_cols);
-
-int main(void)
-{  
-  int **dynamic_array = create_dynamic_2d_array(9, 5);
-  init_dynamic_2d_array(dynamic_array, 9, 5);
-  print_dynamic_2d_array(dynamic_array, 9, 5);
-  destroy_dynamic_2d_array(dynamic_array, 9);
-
-  return 0;
 }
 
 int **create_dynamic_2d_array(int nb_rows, int nb_cols)
@@ -376,7 +615,7 @@ void init_dynamic_2d_array(int **array, int nb_rows, int nb_cols)
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       // Warning
       // *(array +i*nb_cols + j) = 10*i + j; WONT work because array is a pointer to a pointer
@@ -389,7 +628,7 @@ void print_dynamic_2d_array(int **array, int nb_rows, int nb_cols)
 {
   for (int i = 0; i < nb_rows; ++i)
   {
-    for (int j = 0; j < nb_cols; ++j) 
+    for (int j = 0; j < nb_cols; ++j)
     {
       printf("%d\t", array[i][j]);
     }
@@ -397,34 +636,71 @@ void print_dynamic_2d_array(int **array, int nb_rows, int nb_cols)
   }
   printf("\n");
 }
-
 ```
 
-{{< hint info >}}
-**AVANTAGES :**
-- Fonctionne avec les anciennes versions de C.
-- Solution générique.
-- Meilleur gestion de la mémoire que les tableaux statiques.
-{{< /hint >}}
+**Compilation et exécution**
 
-{{< hint danger >}}
-**INCONVÉNIENTS :**
-- Solution plus compliquée car elle utilise l'allocation dynamique de mémoire ainsi que les pointeurs.
-{{< /hint >}}
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 98_2DArrays.exe 98_2DArrays.c
+$ ./98_2DArrays.exe
+0	1	
+10	11	
 
-# EXERCICES
+0	1	
+10	11	
 
-## Exercice 1 [DÉPLACÉE]
+0	1	
+10	11	
+
+0	1	
+10	11	
+
+0	1	2	
+10	11	12	
+20	21	22	
+
+0	1	
+10	11	
+
+0	1	2	3	4	
+10	11	12	13	14	
+20	21	22	23	24	
+30	31	32	33	34	
+40	41	42	43	44	
+50	51	52	53	54	
+60	61	62	63	64	
+70	71	72	73	74	
+80	81	82	83	84
+```
+<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<!-- SNIPPET:END -->
+
+| Version | Avantages | Inconvénients |
+| --- | --- | --- |
+| **`V1`** : 1ère et 2nde dimensions fixes et connues à la compilation (**`int array[N][M]`**) | Fonctionne avec les anciennes versions de C. | Solution non-générique. Elle ne fonctionne que pour des tableaux 2D de taille N x M. |
+| **`V2`** : 2nde dimension fixe et connue à la compilation (**`int array[][M]`**) | Fonctionne avec les anciennes versions de C. | Solution non-générique. Elle ne fonctionne que pour des tableaux 2D de taille * x M. |
+| **`V3`** : utilisation de pointeurs (**`int *array`**) | Fonctionne avec les anciennes versions de C. Solution générique. | Solution plus complexe car on utilise des pointeurs. Il faut caster le tableau au moment de l'appel aux fonctions. |
+| **`V4`** 🌶️ : utilisation de pointeurs avec formalisme tableau | Solution générique. On peut utiliser le formalisme tableau. | Solution encore plus complexe car il faut faire des casts. Il faut caster le tableau au moment de l'appel aux fonctions. |
+| **`vla`** : tableaux 2D de taille variable (VLA) | Solution générique. Solution intuitive et simple. | C99 ou ultérieure uniquement. Il faut passer les dimensions du tableau avant le tableau. |
+| **`dynamic`** : tableaux 2D dynamiques (**`int **array`**) | Fonctionne avec les anciennes versions de C. Solution générique. Meilleure gestion de la mémoire que les tableaux statiques. | Solution plus compliquée car elle utilise l'allocation dynamique de mémoire ainsi que les pointeurs. |
+
+{{< a_noter >}}
+**`V4`** et **`vla`** utilisent des types de taille variable (VLA) : MSVC ne les accepte pas. Les tableaux dynamiques (**`malloc`**, **`free`**) sont présentés au chapitre 10.
+{{< /a_noter >}}
+
+## Exercices
+
+### Exercice 1 [DÉPLACÉE]
 VOIR Chapitre 9, exercice 10.
 
-## Exercice 2
+### Exercice 2
 Écrire une fonction **`ch11_ex02_Reset()`** qui remet à zéro une valeur entière passée en argument.
 Écrire une fonction **`ch11_ex02_TestAndReset`** qui appelle la fonction **`ch11_ex02_Reset()`** si la valeur reçue (sous forme de pointeur) est différente de 0.
 
-## Exercice 3
+### Exercice 3
 Écrire une fonction void **`ch11_ex03_ResetPointer()`** qui met à **`NULL`** un pointeur d'entier passé en paramètre.
 
-## Exercice 4
+### Exercice 4
 Reprendre l’exercice 2 de la série 10, et « factoriser » le programme écrit en encapsulant le code dans les fonctions **`read_size()`**, **`allocate_array()`**, **`fill_array()`**, **`print_array()`**, **`free_array()`**.
 Le programme principal (main) prendra alors une forme concise et modulaire :
 
@@ -446,7 +722,7 @@ int main(void)
 }
 ```
 
-## Exercice 5
+### Exercice 5
 a) Écrire un programme qui accepte un argument de type char à son lancement.
 Celui-ci déterminera la langue de l’utilisateur et affichera un message de salutations approprié.
 
@@ -454,7 +730,7 @@ b) Si la langue n’est pas supportée définir un code d’erreur et le renvoye
 Afficher un message informatif.
  
 **Exemples :**
-```
+```terminal
 > .\Saluations.exe
 Hello world!
 
@@ -474,7 +750,7 @@ Ciao Mondo!
 Langue non supportee, Achetez la version PREMIUM!
 ```
 
-## Exercice 6
+### Exercice 6
 Écrire une fonction **`compute_integral()`** qui calcule l’intégrale I d’une fonction **`f(x)`** quelconque définie entre deux bornes x=a et x=b :
 
 {{<katex>}} I = \int_{a}^{b} f(x)dx {{</katex>}}
@@ -486,7 +762,7 @@ On subdivisera en 1000 tranches la fonction et cumuler les surfaces rectangulair
 
 {{< figure src="/images/ch11_ex06_integral.png#center" >}}
 
-## Exercice 7
+### Exercice 7
 Écrire une fonction **`ch11_ex07_EditArray()`** qui reçoit en paramètre un tableau d'entiers, sa taille ainsi qu’une fonction qui va modifier les éléments du tableau. 
 Deux fonctions seront utilisées, **`ch11_ex07_Times2()`** et **`ch11_ex07_Times4()`** (voir plus bas).
 Ces fonctions seront appliquées à tous les éléments du tableau.
@@ -502,7 +778,7 @@ La fonction **`ch11_ex07_Times2()`** prend un entier en paramètre, le multiplie
 La fonction **`ch11_ex07_Times4()`** prend un entier en paramètre, le multiplie par 4, puis retourne le résultat.
 
 **Exemples :**
-```c
+```terminal
                           Initial array:     1     2     3     4
                             Function x2:     2     4     6     8
                             Function x4:     8    16    24    32 
@@ -560,15 +836,15 @@ void ch11_ex07_PrintArray(const char *text, int t[], int n)
 }
 ```
 
-## Exercice 8
+### Exercice 8
 Compléter l’exercice 3 de manière à pouvoir trier le tableau une fois dans l’ordre croissant et une fois dans l’ordre décroissant avec la fonction `qsort()` de la bibliothèque `<stdlib.h>`.
 
-### Description de la fonction `qsort()`
-#### Introduction
+#### Description de la fonction `qsort()`
+##### Introduction
 La fonction **`qsort()`** implémente un algorithme de tri non spécifié qui permet de trier tout ou partie de n'importe quel tableau de données, du moment qu'il existe un critère de tri dans les données.
 Elle s'appuie sur une fonction utilisateur qui se charge d'exprimer le critère de tri.
 
-#### Interface
+##### Interface
 Le prototype de la fonction **`qsort()`** est : 
 ```c
 void qsort(void *tableau, size_t nb_elem, size_t taille_elem, int (*compare) (void const *a, void const *b));
@@ -586,7 +862,7 @@ La fonction **`compare()`** doit retourner un **`int`** avec la valeur suivante 
 - < 0 si le critère de `a` est inférieur au critère de `b`
 - &gt; 0 si le critère de `a` est supérieur au critère de `b`
 
-#### Comportement
+##### Comportement
 La fonction **`qsort()`** effectue le tri du tableau selon le critère indiqué.
 La valeur retournée par la fonction de comparaison permet à l'algorithme de prendre les décisions qui s'imposent.
 La fonction de comparaison reçoit l'adresse des 2 éléments en cours d'évaluation.
