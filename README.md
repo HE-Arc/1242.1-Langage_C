@@ -18,9 +18,25 @@ python tools/panoptes.py [arguments de hugo server]
 `panoptes` fait une passe complète du préprocesseur, puis lance `hugo server` avec les arguments fournis (par exemple `-D` pour voir les pages en `draft`). Tant que le serveur tourne, il surveille :
 
 - les sources de snippets listées dans `tools/hugo_preprocessor.toml` (`.c`, `.h`, `.cpp`) ;
-- les pages `content/**/*.md`.
+- les pages `content/**/*.md` ;
+- les entrées de la section ARGOS (voir plus bas).
 
 Quand un fichier change, seules les pages concernées sont régénérées : une source modifiée régénère les pages qui l'incluent, une page modifiée est régénérée seule. Les résultats de compilation sont mis en cache par contenu de snippet, donc éditer une page ne recompile pas un exemple inchangé. Hugo recharge ensuite le navigateur comme d'habitude. `Ctrl+C` arrête le serveur et la surveillance.
+
+## Section ARGOS des chapitres 1 à 9
+
+Chaque `ChapitreNNCours.md` des chapitres 1 à 9 contient une section `## ARGOS` qui liste les exercices du dépôt étudiant [HE-Arc/ARGOS](https://github.com/HE-Arc/ARGOS) à faire après ce chapitre, avec un lien vers leur `README.fr.md`. Elle est générée entre `<!-- ARGOS:BEGIN -->` et `<!-- ARGOS:END -->` : ne pas l'éditer à la main.
+
+```
+python tools/argos_sections.py            # régénère les sections
+python tools/argos_sections.py --check    # vérifie qu'elles sont à jour, n'écrit rien
+```
+
+- Prérequis : les clones `ARGOS` et `ARGOS-Profs` dans `../../ARGOS_ALL/` (option `--argos-all` sinon).
+- Seuls les exercices présents sur `origin/main` du clone `ARGOS` sont listés : faire `git fetch` dans ce clone après une publication. Le script ne fait aucun accès réseau.
+- Rattachement : chaque compétence (`skills`) a un chapitre d'introduction dans `tools/argos_chapters.json`. Un exercice va dans le chapitre de sa compétence la plus tardive, et au plus tôt au chapitre 6 si l'étudiant écrit le prototype (`prototype` = `without` dans `ARGOS-Profs/.factory/catalogue.html`).
+- `panoptes` régénère ces sections au démarrage, puis quand `tools/argos_chapters.json`, le catalogue ou `origin/main` du clone `ARGOS` changent. Si les clones manquent, il affiche `ARGOS: skipped` et continue ; les sections déjà commitées restent en place.
+- Comme les blocs `SNIPPET`, les sections sont **commitées**, et `hugo_preprocessor.py clean` n'y touche pas.
 
 ## Le préprocesseur seul
 

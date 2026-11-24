@@ -9,6 +9,11 @@ a changed source regenerates only the pages including it, a changed page is
 regenerated alone. Run results are stored in tools/.run_cache.json, so an
 unchanged example is not compiled again, even after a restart. --fresh
 ignores the stored results and runs every example again.
+
+The ARGOS section of chapters 1-9 (tools/argos_sections.py) is regenerated at
+start and whenever its inputs change: tools/argos_chapters.json, the
+ARGOS-Profs catalogue, or origin/main of the ARGOS clone (after 'git fetch').
+Missing ARGOS clones only skip this step.
 """
 import shutil
 import subprocess
@@ -16,6 +21,7 @@ import sys
 import time
 from pathlib import Path
 
+import argos_sections
 import hugo_preprocessor as hp
 
 POLL_SECONDS = 0.5
@@ -83,6 +89,29 @@ def regenerate(repo_root, content_root, run_cache, changed=None):
     return written
 
 
+def argos_snapshot():
+    """mtimes of the ARGOS inputs (None when a file is missing)."""
+    snap = {}
+    for path in argos_sections.watched_paths():
+        try:
+            snap[path] = path.stat().st_mtime_ns
+        except OSError:
+            snap[path] = None
+    return snap
+
+
+def regenerate_argos(repo_root):
+    """Rewrite the ARGOS section of the chapters; return the pages written."""
+    try:
+        written = argos_sections.update(log=lambda _: None)
+    except argos_sections.ArgosError as e:
+        log(f"ARGOS: skipped ({e})")
+        return []
+    for md in written:
+        log(f"updated {md.relative_to(repo_root)} (ARGOS)")
+    return written
+
+
 def main():
     hugo = shutil.which("hugo")
     if hugo is None:
@@ -97,15 +126,28 @@ def main():
 
     log("initial pass")
     regenerate(repo_root, content_root, run_cache)
+    regenerate_argos(repo_root)
     baseline = snapshot(source_roots, content_root)
+    argos_baseline = argos_snapshot()
     for root in source_roots:
         log(f"watching {root}")
     log(f"watching {content_root}")
+    log("watching ARGOS inputs")
 
     server = subprocess.Popen([hugo, "server", "--openBrowser", *hugo_arguments], cwd=repo_root)
     try:
         while server.poll() is None:
             time.sleep(POLL_SECONDS)
+
+            argos_current = argos_snapshot()
+            if argos_current != argos_baseline:
+                time.sleep(SETTLE_SECONDS)
+                argos_current = argos_snapshot()
+                log("changed ARGOS inputs")
+                for md in regenerate_argos(repo_root):
+                    baseline[md] = md.stat().st_mtime_ns
+                argos_baseline = argos_current
+
             current = snapshot(source_roots, content_root)
             changed = changed_paths(baseline, current)
             if not changed:
