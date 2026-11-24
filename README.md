@@ -35,6 +35,7 @@ python tools/argos_sections.py --check    # vérifie qu'elles sont à jour, n'é
 - Prérequis : les clones `ARGOS` et `ARGOS-Profs` dans `../../ARGOS_ALL/` (option `--argos-all` sinon).
 - Seuls les exercices présents sur `origin/main` du clone `ARGOS` sont listés : faire `git fetch` dans ce clone après une publication. Le script ne fait aucun accès réseau.
 - Rattachement : chaque compétence (`skills`) a un chapitre d'introduction dans `tools/argos_chapters.json`. Un exercice va dans le chapitre de sa compétence la plus tardive, et au plus tôt au chapitre 6 si l'étudiant écrit le prototype (`prototype` = `without` dans `ARGOS-Profs/.factory/catalogue.html`).
+- Ordre dans un chapitre : par difficulté (🟢, 🟡, 🔴), puis selon la progression du learning path du cours (`learning_path` dans `tools/argos_chapters.json`, lu dans `.argos/learningPaths/` sur `origin/main` du clone `ARGOS`), puis par ID.
 - `panoptes` régénère ces sections au démarrage, puis quand `tools/argos_chapters.json`, le catalogue ou `origin/main` du clone `ARGOS` changent. Si les clones manquent, il affiche `ARGOS: skipped` et continue ; les sections déjà commitées restent en place.
 - Comme les blocs `SNIPPET`, les sections sont **commitées**, et `hugo_preprocessor.py clean` n'y touche pas.
 

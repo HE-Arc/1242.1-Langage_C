@@ -1385,14 +1385,14 @@ int main(void)
 
 Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à faire après ce chapitre (🟢 facile, 🟡 moyen, 🔴 difficile) :
 
+- 🟢 [0012 — Decreasing Output](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0012_DecreasingOutput/README.fr.md)
+- 🟢 [0017 — Factorial](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0017_Factorial/README.fr.md)
 - 🟡 [0010 — Lowercase Uppercase](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0010_LowercaseUppercase/README.fr.md)
 - 🟡 [0011 — Multiplication Sign](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0011_MultiplicationSign/README.fr.md)
-- 🟢 [0012 — Decreasing Output](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0012_DecreasingOutput/README.fr.md)
 - 🟡 [0013 — Second Order Equation](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0013_SecondOrderEquation/README.fr.md)
 - 🟡 [0014 — Currency Converter](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0014_CurrencyConverter/README.fr.md)
 - 🟡 [0015 — Days In Month](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0015_DaysInMonth/README.fr.md)
 - 🔴 [0016 — Sum Product Mean](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0016_SumProductMean/README.fr.md)
-- 🟢 [0017 — Factorial](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0017_Factorial/README.fr.md)
 
 <!-- ARGOS:END -->
 

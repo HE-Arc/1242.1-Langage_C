@@ -697,22 +697,22 @@ Pour une adresse, on écrira par exemple l'adresse de la composante: **`A[8]`**
 
 Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à faire après ce chapitre (🟢 facile, 🟡 moyen, 🔴 difficile) :
 
-- 🟡 [0032 — Copy Arrays](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0032_CopyArrays/README.fr.md)
-- 🟢 [0033 — Swap Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0033_SwapPtr/README.fr.md)
 - 🟢 [0034 — Reset](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0034_Reset/README.fr.md)
-- 🟡 [0035 — Reset Pointer](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0035_ResetPointer/README.fr.md)
-- 🟢 [0110 — Minmax](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0110_Minmax/README.fr.md)
-- 🟡 [0111 — Div Mod](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0111_DivMod/README.fr.md)
-- 🟡 [0114 — Accumulate Stats](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0114_AccumulateStats/README.fr.md)
-- 🟡 [0115 — Clamp Inplace](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0115_ClampInplace/README.fr.md)
 - 🟢 [0182 — String Via Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0182_StringViaPtr/README.fr.md)
 - 🟢 [0183 — Count Via Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0183_CountViaPtr/README.fr.md)
+- 🟢 [0033 — Swap Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0033_SwapPtr/README.fr.md)
+- 🟢 [0110 — Minmax](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0110_Minmax/README.fr.md)
+- 🟢 [0190 — Reverse Inplace Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0190_ReverseInplacePtr/README.fr.md)
+- 🟡 [0035 — Reset Pointer](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0035_ResetPointer/README.fr.md)
 - 🟡 [0184 — Deref Modify](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0184_DerefModify/README.fr.md)
 - 🟡 [0185 — Array Sum Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0185_ArraySumPtr/README.fr.md)
 - 🟡 [0186 — Find Max Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0186_FindMaxPtr/README.fr.md)
 - 🟡 [0188 — Reverse Array Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0188_ReverseArrayPtr/README.fr.md)
 - 🟡 [0189 — Pointer Compare](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0189_PointerCompare/README.fr.md)
-- 🟢 [0190 — Reverse Inplace Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0190_ReverseInplacePtr/README.fr.md)
+- 🟡 [0032 — Copy Arrays](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0032_CopyArrays/README.fr.md)
+- 🟡 [0111 — Div Mod](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0111_DivMod/README.fr.md)
+- 🟡 [0114 — Accumulate Stats](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0114_AccumulateStats/README.fr.md)
+- 🟡 [0115 — Clamp Inplace](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0115_ClampInplace/README.fr.md)
 - 🟡 [0192 — Array Slice](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0192_ArraySlice/README.fr.md)
 
 <!-- ARGOS:END -->

@@ -2,10 +2,14 @@
 
 Each chapter gets the ARGOS exercises published in HE-Arc/ARGOS whose skills are all
 introduced by that chapter (table: tools/argos_chapters.json).
+Within a chapter, exercises are sorted by difficulty (easy, medium, hard), then by their
+position in the course learning path (pedagogical progression), then by ID.
 
 Inputs (local clones, siblings of this repo by default):
   - ARGOS, ref origin/main: .argos/exercises/ex_NNNN_Slug/README.fr.md
                                                  published exercises (only these are listed)
+  - ARGOS, ref origin/main: .argos/learningPaths/<learning_path of the table>
+                                                 pedagogical order
   - ARGOS-Profs/.factory/catalogue.html          skills, difficulty, prototype of every exercise
 
 The section is written between <!-- ARGOS:BEGIN --> and <!-- ARGOS:END -->.
@@ -26,9 +30,11 @@ COURS = REPO / "content" / "docs" / "cours"
 TABLE = REPO / "tools" / "argos_chapters.json"
 DEFAULT_ARGOS_ALL = REPO.parent.parent / "ARGOS_ALL"
 EXERCISES = ".argos/exercises"
+LEARNING_PATHS = ".argos/learningPaths"
 GITHUB = f"https://github.com/HE-Arc/ARGOS/blob/main/{EXERCISES}"
 BEGIN, END = "<!-- ARGOS:BEGIN -->", "<!-- ARGOS:END -->"
 DIFF = {"g": "🟢", "y": "🟡", "r": "🔴"}
+DIFF_RANK = {"🟢": 0, "🟡": 1, "🔴": 2}
 
 ROW = re.compile(
     r'<tr data-diff="(\w)"><td class="id">(\d+)</td>.*?<td class="comp">(.*?)</td>'
@@ -83,6 +89,13 @@ def published(argos: Path, ref: str) -> list:
     """Exercise folders present on `ref` of the ARGOS clone (what students see on GitHub)."""
     out = git(argos, "ls-tree", "--name-only", f"{ref}:{EXERCISES}")
     return sorted(n for n in out.splitlines() if n.startswith("ex_"))
+
+
+def progression(argos: Path, ref: str, learning_path: str) -> dict:
+    """{exercise folder: position} following the series of the learning path."""
+    data = json.loads(git(argos, "show", f"{ref}:{LEARNING_PATHS}/{learning_path}"))
+    names = [name for serie in data["series"] for name in serie["exercises"]]
+    return {name: i for i, name in enumerate(dict.fromkeys(names))}
 
 
 def title_of(readme: str, folder: str) -> str:
@@ -149,6 +162,10 @@ def update(argos_all: Path = DEFAULT_ARGOS_ALL, ref: str = "origin/main", check:
             if ch in per_chapter:
                 readme = git(argos, "show", f"{ref}:{EXERCISES}/{name}/README.fr.md")
                 per_chapter[ch].append((name, title_of(readme, name), cat[ex_id]["diff"]))
+        rank = progression(argos, ref, table["learning_path"])
+        for exercises in per_chapter.values():
+            # Exercises missing from the learning path come after the others, by ID.
+            exercises.sort(key=lambda e: (DIFF_RANK[e[2]], rank.get(e[0], len(rank)), e[0]))
     except OSError as e:
         raise ArgosError(f"{e.strerror or e}: {e.filename or ''}".strip(": ")) from e
     except subprocess.CalledProcessError as e:

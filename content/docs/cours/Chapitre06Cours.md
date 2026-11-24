@@ -418,8 +418,8 @@ Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à 
 
 - 🟢 [0018 — Squares](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0018_Squares/README.fr.md)
 - 🟢 [0019 — Multiplication Table](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0019_MultiplicationTable/README.fr.md)
-- 🟡 [0020 — Calculator](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0020_Calculator/README.fr.md)
 - 🟢 [0021 — Sum N](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0021_SumN/README.fr.md)
+- 🟡 [0020 — Calculator](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0020_Calculator/README.fr.md)
 - 🟡 [0022 — Invert](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0022_Invert/README.fr.md)
 
 <!-- ARGOS:END -->
