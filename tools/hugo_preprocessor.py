@@ -424,7 +424,15 @@ class RunCache:
 
     A transcript is reused only while everything it depends on is unchanged:
     the snippet, its stdin and cflags, the gcc version and the runner settings.
+
+    The file lives in a folder synchronized between machines that may not have
+    the same gcc: transcripts are grouped by toolchain, and a process only
+    prunes and rewrites the group of its own toolchain, so that each machine
+    keeps its results instead of invalidating the other's. A group unused for
+    TOOLCHAIN_RETENTION_DAYS (an uninstalled gcc) is dropped.
     """
+
+    TOOLCHAIN_RETENTION_DAYS = 60
 
     def __init__(self, path: Path, fresh: bool = False):
         self.path = path
@@ -432,14 +440,29 @@ class RunCache:
         self.used = set()
         self.dirty = False
         self._toolchain = None
-        if fresh or not path.exists():
-            return
+        self.fresh = fresh
+
+    @staticmethod
+    def _read_groups(path: Path) -> dict:
+        """{toolchain: {"last_used": "YYYY-MM-DD", "transcripts": {key: text}}}"""
         try:
             stored = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            return {}
+        groups = stored.get("toolchains") if isinstance(stored, dict) else None
+        if not isinstance(groups, dict):
+            return {}  # missing, or the former flat format: start over
+        return {
+            toolchain: group for toolchain, group in groups.items()
+            if isinstance(group, dict) and isinstance(group.get("transcripts"), dict)
+        }
+
+    def _load(self):
+        """Load the group of the current toolchain (needs gcc, so done lazily)."""
+        if self.fresh:
             return
-        if isinstance(stored, dict):
-            self.transcripts = {k: v for k, v in stored.items() if isinstance(v, str)}
+        group = self._read_groups(self.path).get(self._toolchain, {})
+        self.transcripts = {k: v for k, v in group.get("transcripts", {}).items() if isinstance(v, str)}
 
     def toolchain(self) -> str:
         if self._toolchain is None:
@@ -456,6 +479,7 @@ class RunCache:
                 RUN_TIMEOUT_SECONDS,
                 INPUT_QUIET_SECONDS,
             ])
+            self._load()
         return self._toolchain
 
     def transcript(self, source_file, snippet_id, stdin_text, cflags, code) -> str:
@@ -470,13 +494,33 @@ class RunCache:
         return self.transcripts[key]
 
     def save(self):
-        """Write the transcripts used by this process; older ones are dropped."""
+        """Write the transcripts used by this process; older ones of the same
+        toolchain are dropped, the groups of other toolchains are kept."""
+        if self._toolchain is None:
+            return  # nothing was run nor looked up
         kept = {key: self.transcripts[key] for key in sorted(self.used)}
-        if not self.dirty and len(kept) == len(self.transcripts):
+        today = datetime.now().date()
+        # Re-read the file: another machine may have written its group meanwhile.
+        groups = self._read_groups(self.path)
+        own = groups.get(self._toolchain, {})
+        if (not self.dirty and kept == own.get("transcripts")
+                and own.get("last_used") == today.isoformat()):
             return
+        groups[self._toolchain] = {"last_used": today.isoformat(), "transcripts": kept}
+        oldest = today.toordinal() - self.TOOLCHAIN_RETENTION_DAYS
+
+        def recent(group):
+            try:
+                return datetime.fromisoformat(group.get("last_used", "")).date().toordinal() >= oldest
+            except (TypeError, ValueError):
+                return False
+
+        groups = {toolchain: group for toolchain, group in sorted(groups.items()) if recent(group)}
         temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(kept, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
+        temporary.write_text(json.dumps({"toolchains": groups}, ensure_ascii=False, indent=0),
+                             encoding="utf-8", newline="\n")
         temporary.replace(self.path)
+        self.transcripts = kept
         self.dirty = False
 
 
