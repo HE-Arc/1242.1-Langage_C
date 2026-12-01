@@ -31,13 +31,13 @@ int main(void)
 {
 	// Use sizeof operator to print the size (in bytes) of the examples in the course
 
-	// Use fgets to read 10 sentences and store them in an array statically allocated
+	// Use fgets to read 4 sentences and store them in an array statically allocated
 	// Q: what size is it (in bytes)?
 
 	// Use malloc to allocate 4000 chars
 	// What do you get if you omit to include <stdlib.h>?
 
-	// Use fgets to read 10 sentences and store them in an array dynamically allocated
+	// Use fgets to read 4 sentences and store them in an array dynamically allocated
 	// Q: what size is it (in bytes)?
 
 	// Allocate 2D array statically, fill it, and print it.
@@ -49,6 +49,10 @@ int main(void)
 	// Allocate 2D array dynamically, fill it, print it, then free it.
 	// => see course
 
+	// Declare the array of pointers weekDay with the 7 days of the week
+	// Print the 7 days, then the first letter of each day, then the second letter
+	// Q: what are *weekDay[5] and *(weekDay[5]+2)?
+
 	return 0;
 }
 ```
@@ -57,7 +61,7 @@ int main(void)
 ## Exemples
 
 ### 10.01 : comment mémoriser des phrases sans réserver la taille maximale pour chacune ?
-<!-- SNIPPET:BEGIN source_file=01_ReadSentencesStaticMemory.c id=1242.1_Exemples_10.01_DynamicAllocation_01_ReadSentencesStaticMemory.c run=true stdin="Bonjour Monsieur\nABC\nx\n byby\nHello\nThe quick brown fox\nC23\nmalloc\nfree\nBye" -->
+<!-- SNIPPET:BEGIN source_file=01_ReadSentencesStaticMemory.c id=1242.1_Exemples_10.01_DynamicAllocation_01_ReadSentencesStaticMemory.c run=true stdin="Bonjour Monsieur\nABC\nx\nBye bye" -->
 <!--
   GENERATED FILE — DO NOT EDIT.
   This block is automatically regenerated.
@@ -69,28 +73,33 @@ int main(void)
 #include <stdlib.h>
 #include <string.h>
 
-#define MAXSIZE 500 // Maximum allowed characters
+#define NB_SENTENCES 4
+#define MAXSPACE 500 // Maximum allowed characters
 
 int main(void)
 {
-  char buffer[MAXSIZE + 1];
-  char *text[10];
+  char buffer[MAXSPACE];
+  char *text[NB_SENTENCES];
   int i;
-  long size = 0;
+  size_t size = 0;
 
-  printf("Please enter 10 sentences:\n\n");
-  for (i = 0; i < 10; i++)
+  printf("Please enter %d sentences:\n\n", NB_SENTENCES);
+  for (i = 0; i < NB_SENTENCES; i++)
   {
     printf("%d : ", i + 1);
     fgets(buffer, sizeof(buffer), stdin); // gets_s not always supported
 
-    int nb_bytes = strlen(buffer);
-    text[i] = malloc(nb_bytes + 1); // To hold \0 character
+    size_t nb_bytes = strlen(buffer) + 1; // To hold \0 character
+    text[i] = malloc(nb_bytes);
 
     // In case there is not enough memory, etc.
     if (text[i] == NULL)
     {
       printf("ERROR: not enough memory!\n");
+      for (int k = 0; k < i; k++)
+      {
+        free(text[k]);
+      }
       exit(EXIT_FAILURE);
     }
 
@@ -98,15 +107,15 @@ int main(void)
     size += nb_bytes;
   }
 
-  printf("\nPrint the 10 sentences:\n\n");
-  for (i = 0; i < 10; i++)
+  printf("\nPrint the %d sentences:\n\n", NB_SENTENCES);
+  for (i = 0; i < NB_SENTENCES; i++)
   {
     printf("%s", text[i]); // fgets keeps the '\n'
   }
 
-  printf("\nTotal memory to store the sentences: %ld bytes instead of %d\n", size, 10 * MAXSIZE);
+  printf("\nTotal memory to store the sentences: %zu bytes instead of %d\n", size, NB_SENTENCES * MAXSPACE);
 
-  for (i = 0; i < 10; i++)
+  for (i = 0; i < NB_SENTENCES; i++)
   {
     free(text[i]);
     text[i] = NULL;
@@ -121,35 +130,23 @@ int main(void)
 ```terminal
 $ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 01_ReadSentencesStaticMemory.exe 01_ReadSentencesStaticMemory.c
 $ ./01_ReadSentencesStaticMemory.exe
-Please enter 10 sentences:
+Please enter 4 sentences:
 
 1 : Bonjour Monsieur
 2 : ABC
 3 : x
-4 :  byby
-5 : Hello
-6 : The quick brown fox
-7 : C23
-8 : malloc
-9 : free
-10 : Bye
+4 : Bye bye
 
-Print the 10 sentences:
+Print the 4 sentences:
 
 Bonjour Monsieur
 ABC
 x
- byby
-Hello
-The quick brown fox
-C23
-malloc
-free
-Bye
+Bye bye
 
-Total memory to store the sentences: 75 bytes instead of 5000
+Total memory to store the sentences: 35 bytes instead of 2000
 ```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<p class="run-info">Compiled and executed on 2026-11-30 12:40 from d232b8f.</p>
 <!-- SNIPPET:END -->
 
 {{< a_noter >}}
@@ -237,14 +234,14 @@ $ ./03_2DArray_NoPointer.exe
  0  1  2
 10 11 12
 
-m[0][0] =  0 at address 0000007C201FFD60
-m[0][1] =  1 at address 0000007C201FFD64
-m[0][2] =  2 at address 0000007C201FFD68
-m[1][0] = 10 at address 0000007C201FFD6C
-m[1][1] = 11 at address 0000007C201FFD70
-m[1][2] = 12 at address 0000007C201FFD74
+m[0][0] =  0 at address 00000015759FF870
+m[0][1] =  1 at address 00000015759FF874
+m[0][2] =  2 at address 00000015759FF878
+m[1][0] = 10 at address 00000015759FF87C
+m[1][1] = 11 at address 00000015759FF880
+m[1][2] = 12 at address 00000015759FF884
 ```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<p class="run-info">Compiled and executed on 2026-12-01 09:35 from d232b8f.</p>
 <!-- SNIPPET:END -->
 
 {{< a_noter >}}
@@ -299,20 +296,24 @@ int main(void)
 ```terminal
 $ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 04_2DArray.exe 04_2DArray.c
 $ ./04_2DArray.exe
-m       = 000000893C7FFE50 &m       = 000000893C7FFE50
-m[0]    = 000000893C7FFE50 &m[0]    = 000000893C7FFE50
-m[1]    = 000000893C7FFE5C &m[1]    = 000000893C7FFE5C
-m[0][0] = 0          &m[0][0] = 000000893C7FFE50
+m       = 000000CF535FF6D0 &m       = 000000CF535FF6D0
+m[0]    = 000000CF535FF6D0 &m[0]    = 000000CF535FF6D0
+m[1]    = 000000CF535FF6DC &m[1]    = 000000CF535FF6DC
+m[0][0] = 0          &m[0][0] = 000000CF535FF6D0
 
-&m[0][0] = 000000893C7FFE50 (ptr+0) = 000000893C7FFE50 *(ptr+0) =  0
-&m[0][1] = 000000893C7FFE54 (ptr+1) = 000000893C7FFE54 *(ptr+1) =  1
-&m[0][2] = 000000893C7FFE58 (ptr+2) = 000000893C7FFE58 *(ptr+2) =  2
-&m[1][0] = 000000893C7FFE5C (ptr+3) = 000000893C7FFE5C *(ptr+3) = 10
-&m[1][1] = 000000893C7FFE60 (ptr+4) = 000000893C7FFE60 *(ptr+4) = 11
-&m[1][2] = 000000893C7FFE64 (ptr+5) = 000000893C7FFE64 *(ptr+5) = 12
+&m[0][0] = 000000CF535FF6D0 (ptr+0) = 000000CF535FF6D0 *(ptr+0) =  0
+&m[0][1] = 000000CF535FF6D4 (ptr+1) = 000000CF535FF6D4 *(ptr+1) =  1
+&m[0][2] = 000000CF535FF6D8 (ptr+2) = 000000CF535FF6D8 *(ptr+2) =  2
+&m[1][0] = 000000CF535FF6DC (ptr+3) = 000000CF535FF6DC *(ptr+3) = 10
+&m[1][1] = 000000CF535FF6E0 (ptr+4) = 000000CF535FF6E0 *(ptr+4) = 11
+&m[1][2] = 000000CF535FF6E4 (ptr+5) = 000000CF535FF6E4 *(ptr+5) = 12
 ```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<p class="run-info">Compiled and executed on 2026-12-01 09:35 from d232b8f.</p>
 <!-- SNIPPET:END -->
+
+{{< a_noter >}}
+Les adresses changent d'une exécution à l'autre ; seuls leurs écarts comptent : **`m`**, **`m[0]`** et **`&m[0][0]`** ont la même valeur, et **`ptr + i`** avance de 4 octets (un **`int`**) à chaque pas.
+{{< /a_noter >}}
 
 ### 10.05 : quelles écritures désignent le même élément d'un tableau à deux dimensions ?
 <!-- SNIPPET:BEGIN source_file=05_2DArray_Pointers_Equivalence.c id=1242.1_Exemples_10.01_DynamicAllocation_05_2DArray_Pointers_Equivalence.c run=true -->
@@ -370,7 +371,7 @@ $ ./05_2DArray_Pointers_Equivalence.exe
 #include <stdio.h>
 #include <stdlib.h>
 
-#define ROWS 3
+#define LINES 3
 #define COLUMNS 5
 
 int main(void)
@@ -379,18 +380,26 @@ int main(void)
 	int i, j;
 
 	// Reserve an array with 3 pointers (one for each row)
-	matrix = malloc(sizeof(int *) * ROWS);
+	matrix = malloc(sizeof(int *) * LINES);
 	if (matrix == NULL) exit(EXIT_FAILURE);
 
 	// Reserve 5 columns per row
-	for (i = 0; i < ROWS; i++)
+	for (i = 0; i < LINES; i++)
 	{
 		matrix[i] = malloc(sizeof(int) * COLUMNS);
-		if (matrix[i] == NULL) exit(EXIT_FAILURE);
+		if (matrix[i] == NULL)
+		{
+			for (j = 0; j < i; j++)
+			{
+				free(matrix[j]);
+			}
+			free(matrix);
+			exit(EXIT_FAILURE);
+		}
 	}
 
 	// Initialize elements
-	for (i = 0; i < ROWS; i++)
+	for (i = 0; i < LINES; i++)
 	{
 		for (j = 0; j < COLUMNS; j++)
 		{
@@ -405,7 +414,7 @@ int main(void)
 	printf("%p\n", (void *)(matrix[2] + 1));
 
 	// Print matrix
-	for (i = 0; i < ROWS; i++)
+	for (i = 0; i < LINES; i++)
 	{
 		for (j = 0; j < COLUMNS; j++)
 		{
@@ -415,7 +424,7 @@ int main(void)
 	}
 
 	// Free memory
-	for (i = 0; i < ROWS; i++)
+	for (i = 0; i < LINES; i++)
 	{
 		free(matrix[i]);
 	}
@@ -431,107 +440,20 @@ int main(void)
 ```terminal
 $ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 06_DynamicMatrix.exe 06_DynamicMatrix.c
 $ ./06_DynamicMatrix.exe
-00000186129C2190
-00000186129C2198
-00000186129C2250
-00000186129C2254
+000001AA57AE9240
+000001AA57AE9248
+000001AA57AE9500
+000001AA57AE9504
 1	2	3	4	5	
 2	3	4	5	6	
 3	4	5	6	7
 ```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<p class="run-info">Compiled and executed on 2026-12-01 09:35 from d232b8f.</p>
 <!-- SNIPPET:END -->
 
 {{< a_noter >}}
-**`matrix + 1`** est 8 octets plus loin que **`matrix`** (un pointeur), **`matrix[2] + 1`** 4 octets plus loin que **`matrix[2]`** (un **`int`**). Les lignes allouées séparément ne sont pas forcément contiguës.
+**`matrix + 1`** est 8 octets plus loin que **`matrix`** (un pointeur), **`matrix[2] + 1`** 4 octets plus loin que **`matrix[2]`** (un **`int`**). Les lignes allouées séparément ne sont pas forcément contiguës. Les adresses changent d'une exécution à l'autre.
 {{< /a_noter >}}
-
-### 10.07 : comment dessiner une parabole avec un tableau de caractères ?
-<!-- SNIPPET:BEGIN source_file=07_Parabole.c id=1242.1_Exemples_10.01_DynamicAllocation_07_Parabole.c run=true -->
-<!--
-  GENERATED FILE — DO NOT EDIT.
-  This block is automatically regenerated.
--->
-**Code source : `07_Parabole.c`**
-
-```c
-#include <stdio.h>
-
-#define NMAX 21
-
-void ComputeParabole(void);
-void PrintParabole(void);
-
-double par[NMAX];
-
-int main(void)
-{
-	ComputeParabole();
-	PrintParabole();
-
-	return 0;
-}
-
-void ComputeParabole(void)
-{
-	int n;
-	double x = -7;
-	for (n = 0; n < NMAX; ++n)
-	{
-		par[n] = x * x;
-		x += 0.7;
-	}
-}
-
-void PrintParabole(void)
-{
-	int n;
-	int Y;
-	char title[] = "Parabole :";
-	char space[80];
-	for (n = 0; n < 80; ++n) space[n] = ' ';
-	space[79] = 0;
-	printf("%s\n", title);
-	for (n = 0; n < NMAX; ++n)
-	{
-		Y = par[n];
-		space[Y] = 'X';
-		puts(space);
-		space[Y] = ' ';
-	}
-}
-```
-
-**Compilation et exécution**
-
-```terminal
-$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 07_Parabole.exe 07_Parabole.c
-$ ./07_Parabole.exe
-Parabole :
-                                                 X                             
-                                       X                                       
-                               X                                               
-                        X                                                      
-                 X                                                             
-            X                                                                  
-       X                                                                       
-    X                                                                          
- X                                                                             
-X                                                                              
-X                                                                              
-X                                                                              
- X                                                                             
-    X                                                                          
-       X                                                                       
-            X                                                                  
-                 X                                                             
-                        X                                                      
-                               X                                               
-                                       X                                       
-                                                 X
-```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
-<!-- SNIPPET:END -->
 
 ### 10.08 : pourquoi faut-il de la place réservée pour lire une chaîne ?
 <!-- SNIPPET:BEGIN source_file=08_UnallocatedString.c id=1242.1_Exemples_10.01_DynamicAllocation_08_UnallocatedString.c run=true stdin="Bonjour" -->
@@ -575,6 +497,63 @@ Bonjour
 {{< attention >}}
 Avec **`char *myString = "Hello World";`**, **`myString`** pointe sur une chaîne littérale, qui ne doit pas être modifiée : **`scanf`** y écrirait quand même, ce qui est un comportement indéfini (UB). Le tableau **`char myString[100]`** réserve la place nécessaire.
 {{< /attention >}}
+
+### 10.09 : où sont rangés en mémoire un tableau local et un tableau alloué dynamiquement ?
+<!-- SNIPPET:BEGIN source_file=09_StackVsHeapArrayMemoryLayout.c id=1242.1_Exemples_10.01_DynamicAllocation_09_StackVsHeapArrayMemoryLayout.c run=true -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `09_StackVsHeapArrayMemoryLayout.c`**
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+void arrayPrintAddresses(int *tab, int size)
+{
+	for (int i = 0; i < size; ++i)
+	{
+		printf("%p\n", (void *)(tab + i));
+	}
+}
+
+int main(void)
+{
+	int tab1[5] = {1, 2, 3, 4, 5};
+	arrayPrintAddresses(tab1, 5);
+	int *tab2 = malloc(sizeof(int) * 5);
+	if (tab2 == NULL) return EXIT_FAILURE;
+	arrayPrintAddresses(tab2, 5);
+	free(tab2);
+	tab2 = NULL;
+
+	return 0;
+}
+```
+
+**Compilation et exécution**
+
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 09_StackVsHeapArrayMemoryLayout.exe 09_StackVsHeapArrayMemoryLayout.c
+$ ./09_StackVsHeapArrayMemoryLayout.exe
+000000B80F7FFDF0
+000000B80F7FFDF4
+000000B80F7FFDF8
+000000B80F7FFDFC
+000000B80F7FFE00
+00000260081D9C00
+00000260081D9C04
+00000260081D9C08
+00000260081D9C0C
+00000260081D9C10
+```
+<p class="run-info">Compiled and executed on 2026-12-01 09:35 from d232b8f.</p>
+<!-- SNIPPET:END -->
+
+{{< a_noter >}}
+Illustration des slides 10.2 : **`tab1`** est un tableau local, sur la pile ; **`tab2`** pointe sur un bloc alloué avec **`malloc`**, sur le tas. Les adresses changent d'une exécution à l'autre ; dans chaque série, les éléments se suivent à 4 octets d'écart, mais les deux séries sont dans des zones éloignées.
+{{< /a_noter >}}
 
 ## Exercices
 
@@ -641,9 +620,9 @@ Total allocated memory: 80.00 [Gigabytes]
 1. La taille du tableau est saisie au clavier.
 2. Le tableau est alloué dynamiquement.
 3. Le tableau est rempli avec des valeurs aléatoires entre 32 et 126.
-4. Parcourir le tableau et afficher les valeurs et les adresses du tableau, i) avec un formalime tableau; ii) avec un formalisme pointeur; iii) avec un pointeur incrémenté.
+4. Parcourir le tableau et afficher les valeurs et les adresses du tableau, i) avec un formalisme tableau ; ii) avec un formalisme pointeur ; iii) avec un pointeur incrémenté.
 5. **[AVANCÉ]** idem que le point 4., mais en considérant que le tableau contient des caractères.
-6. Libèrer la mémoire.
+6. Libérer la mémoire.
 
 **Exemple (sans la partie avancée) :**
 ```terminal
@@ -759,3 +738,22 @@ Même exercice que le 2) mais avec un tableau à 3 dimensions.
 Écrire un programme qui lit 10 phrases d'une longueur maximale de 200 caractères au clavier et qui les mémorise dans un tableau de pointeurs sur `char` en réservant dynamiquement l'emplacement en mémoire pour les chaînes.
 Ensuite, l'ordre des phrases est inversé en modifiant les pointeurs et le tableau résultant est affiché.
 {{< /notion_avancee>}}
+
+<!-- ARGOS:BEGIN -->
+<!-- GENERATED by tools/argos_sections.py — DO NOT EDIT. -->
+
+## ARGOS
+
+Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à faire après ce chapitre (🟢 facile, 🟡 moyen, 🔴 difficile) :
+
+- 🟢 [0289 — Bytes Needed](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0289_BytesNeeded/README.fr.md)
+- 🟢 [0197 — Alloc Free Safe](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0197_AllocFreeSafe/README.fr.md)
+- 🟢 [0198 — Alloc Matrix Runtime](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0198_AllocMatrixRuntime/README.fr.md)
+- 🟢 [0290 — Make Array](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0290_MakeArray/README.fr.md)
+- 🟢 [0292 — Duplicate String](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0292_DuplicateString/README.fr.md)
+- 🟢 [0291 — Week Day Letter](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0291_WeekDayLetter/README.fr.md)
+- 🟡 [0200 — Dynamic Vector](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0200_DynamicVector/README.fr.md)
+- 🟡 [0207 — Alloc 2D Grid](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0207_Alloc2dGrid/README.fr.md)
+- 🟡 [0293 — Reverse Sentences](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0293_ReverseSentences/README.fr.md)
+
+<!-- ARGOS:END -->

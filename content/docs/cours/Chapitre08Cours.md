@@ -1440,6 +1440,7 @@ Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à 
 - 🟢 [0025 — Fill Array](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0025_FillArray/README.fr.md)
 - 🟢 [0026 — Array Sum](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0026_ArraySum/README.fr.md)
 - 🟢 [0028 — Dot Product](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0028_DotProduct/README.fr.md)
+- 🟢 [0288 — Size Of Type](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0288_SizeOfType/README.fr.md)
 - 🟡 [0029 — Time](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0029_Time/README.fr.md)
 - 🟡 [0031 — Person](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0031_Person/README.fr.md)
 - 🔴 [0027 — Array 2D Sum](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0027_Array2DSum/README.fr.md)

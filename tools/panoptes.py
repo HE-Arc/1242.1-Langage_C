@@ -10,7 +10,7 @@ regenerated alone. Run results are stored in tools/.run_cache.json, so an
 unchanged example is not compiled again, even after a restart. --fresh
 ignores the stored results and runs every example again.
 
-The ARGOS section of chapters 1-9 (tools/argos_sections.py) is regenerated at
+The ARGOS section of chapters 1-10 (tools/argos_sections.py) is regenerated at
 start and whenever its inputs change: tools/argos_chapters.json, the
 ARGOS-Profs catalogue, or origin/main of the ARGOS clone (after 'git fetch').
 Missing ARGOS clones only skip this step.
