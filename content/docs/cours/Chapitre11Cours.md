@@ -162,19 +162,6 @@ int main(void)
 	(*ptr_fct_int)(3);
 	(*ptr_fct_int)(2);
 
-#ifdef ASK_FUNCTION_ADDRESS
-	// Converting a function pointer to void * is not portable (-Wpedantic), and
-	// calling a function at an address typed by the user is undefined behavior if the address is wrong.
-	printf("F1 %p\n", (void *)f1);
-	printf("F2 %p\n", (void *)f2);
-	printf("F3 %p\n", (void *)f3);
-	printf("Please enter needed function (enter its address):\n");
-	void *address = NULL;
-	scanf("%p", &address);
-	ptr_fct_void = (void (*)(void))address;
-	(*ptr_fct_void)();
-#endif
-
 	return 0;
 }
 
@@ -210,12 +197,8 @@ Executing f3
 Executing f4(3) 
 Executing f4(2)
 ```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
+<p class="run-info">Compiled and executed on 2026-12-07 09:14 from ff11fd2.</p>
 <!-- SNIPPET:END -->
-
-{{< attention >}}
-La partie sous **`#ifdef ASK_FUNCTION_ADDRESS`** n'est compilée qu'avec **`-DASK_FUNCTION_ADDRESS`**. Elle affiche l'adresse des fonctions et appelle celle dont on saisit l'adresse : convertir un pointeur de fonction en **`void *`** n'est pas portable (gcc le refuse avec **`-Wpedantic`**), et appeler une adresse fausse est un comportement indéfini (UB).
-{{< /attention >}}
 
 ### 11.05 : comment utiliser un tableau de pointeurs de fonctions ?
 <!-- SNIPPET:BEGIN source_file=05_ArrayFunctionPointer.c id=1242.1_Exemples_11.01_FunctionsII_05_ArrayFunctionPointer.c run=true -->
@@ -351,6 +334,111 @@ f1_ptr() = 99, f2_ptr() = 199
 {{< a_noter >}}
 gcc refuse les deux soustractions en commentaire : l'arithmétique des pointeurs compte en éléments, elle n'a pas de sens pour **`void *`** (pas de taille d'élément) ni pour un pointeur de fonction. Converti en **`int *`**, **`p2 - p1`** donne bien 2 éléments.
 {{< /a_noter >}}
+
+### 11.07 : comment écrire une fonction qui reçoit un nombre variable d'arguments ?
+<!-- SNIPPET:BEGIN source_file=07_variadic_function.c id=1242.1_Exemples_11.01_FunctionsII_07_variadic_function.c run=true -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `07_variadic_function.c`**
+
+```c
+#include <stdarg.h>
+#include <stdio.h>
+
+int find_max(int n, int x1, ...)
+{
+  va_list list;
+
+  int current_value = x1;
+  int current_max = x1;
+
+  printf("%d ", x1);
+
+  va_start(list, x1);
+
+  for (int i = 1; i < n; ++i)
+  {
+    current_value = va_arg(list, int);
+
+    printf("%d ", current_value);
+
+    if (current_value > current_max)
+    {
+      current_max = current_value;
+    }
+  }
+
+  va_end(list);
+  return current_max;
+}
+
+int main(void)
+{
+  int max = find_max(5, 5, 4, 3, 2, 1);
+  printf("\nmax = %d\n", max);
+
+  return 0;
+}
+```
+
+**Compilation et exécution**
+
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 07_variadic_function.exe 07_variadic_function.c
+$ ./07_variadic_function.exe
+5 4 3 2 1 
+max = 5
+```
+<p class="run-info">Compiled and executed on 2026-12-07 10:43 from ff11fd2.</p>
+<!-- SNIPPET:END -->
+
+### 11.97 : que se passe-t-il quand une fonction retourne l'adresse d'une variable locale ?
+<!-- SNIPPET:BEGIN source_file=97_ReturnAddressLocalVariable.c id=1242.1_Exemples_11.01_FunctionsII_97_ReturnAddressLocalVariable.c run=true cflags="-Wno-error=return-local-addr" -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `97_ReturnAddressLocalVariable.c`**
+
+```c
+#include <stdio.h>
+char *return_address_of_local_variable(void);
+
+int main(void)
+{
+  char *s = return_address_of_local_variable();
+  printf("String returned: %s\n", s);
+
+  return 0;
+}
+
+char *return_address_of_local_variable(void)
+{
+  char local_variable[] = "Hello";
+
+  return local_variable;
+}
+```
+
+**Compilation et exécution**
+
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -Wno-error=return-local-addr -o 97_ReturnAddressLocalVariable.exe 97_ReturnAddressLocalVariable.c
+97_ReturnAddressLocalVariable.c: In function 'return_address_of_local_variable':
+97_ReturnAddressLocalVariable.c:16:10: warning: function returns address of local variable [-Wreturn-local-addr]
+   16 |   return local_variable;
+      |          ^~~~~~~~~~~~~~
+$ ./97_ReturnAddressLocalVariable.exe
+String returned: (null)
+```
+<p class="run-info">Compiled and executed on 2026-12-07 10:38 from ff11fd2.</p>
+<!-- SNIPPET:END -->
+
+{{< attention >}}
+La variable locale **`local_variable`** disparaît à la fin de la fonction : l'adresse retournée ne désigne plus rien, l'utiliser est un comportement indéfini (UB). gcc le signale (**`-Wreturn-local-addr`**) et renvoie **`NULL`** à la place de cette adresse. **`printf("%s", NULL)`** est lui aussi un UB : sous MinGW, il affiche **`(null)`**, ailleurs le programme peut planter. Pour retourner une chaîne, utiliser une variable **`static`**, un tableau alloué avec **`malloc`** (à libérer par l'appelant) ou un tableau fourni par l'appelant en paramètre.
+{{< /attention >}}
 
 ### 11.98 : comment passer un tableau 2D à une fonction ?
 <!-- SNIPPET:BEGIN source_file=98_2DArrays.c id=1242.1_Exemples_11.01_FunctionsII_98_2DArrays.c run=true -->
@@ -686,6 +774,97 @@ $ ./98_2DArrays.exe
 
 {{< a_noter >}}
 **`V4`** et **`vla`** utilisent des types de taille variable (VLA) : MSVC ne les accepte pas. Les tableaux dynamiques (**`malloc`**, **`free`**) sont présentés au chapitre 10.
+{{< /a_noter >}}
+
+### 🌶️ 11.99 : pourquoi `f1`, `&f1` et `*f1` donnent-ils le même pointeur de fonction ?
+<!-- SNIPPET:BEGIN source_file=99_ImplicitConversionIntoFunctionPointer.c id=1242.1_Exemples_11.01_FunctionsII_99_ImplicitConversionIntoFunctionPointer.c run=true -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `99_ImplicitConversionIntoFunctionPointer.c`**
+
+```c
+#include <stdio.h>
+
+void f1(int);
+
+int main(void)
+{
+  void (*ptr_f1)(int) = NULL;
+
+  // SEE Norm, 6.3.2.1.4:
+  // "A function designator is an expression that has function type.
+  // Except when it is the operand of the sizeof operator or the unary & operator,
+  // a function designator with type function returning type is converted to
+  // an expression that has type pointer to function returning type."
+  //
+
+  // pointer to function
+  ptr_f1 = &f1;
+  (*ptr_f1)(-1);
+
+  // implicit conversion to pointer to function
+  ptr_f1 = f1;
+  (*ptr_f1)(0);
+
+  // f1 is first converted to pointer to function,
+  // then * is applied,
+  // then the result is converted to pointer to function
+  ptr_f1 = *f1;
+  (*ptr_f1)(1);
+
+  // etc.
+  ptr_f1 = **f1;
+  (*ptr_f1)(2);
+
+  // etc...
+  ptr_f1 = ***f1;
+  (*ptr_f1)(3);
+
+  // NOTE: this does not work however:
+  // the conversion is only done from function, to pointer to function.
+  // And not the other way around.
+
+  // ptr_f1 = &&f1;
+  // (*ptr_f1)(-2);
+
+  // Any combination is possible (though useless)
+  ptr_f1 = *&*&*&*&*&*&*f1;
+  (*ptr_f1)(-2);
+  ptr_f1 = *&*&*&*&*&*&f1;
+  (*ptr_f1)(-3);
+  ptr_f1 = ****************************************f1;
+  (*ptr_f1)(40);
+
+  return 0;
+}
+
+void f1(int i)
+{
+  printf("Executing %s(%d)\n", __func__, i);
+}
+```
+
+**Compilation et exécution**
+
+```terminal
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 99_ImplicitConversionIntoFunctionPointer.exe 99_ImplicitConversionIntoFunctionPointer.c
+$ ./99_ImplicitConversionIntoFunctionPointer.exe
+Executing f1(-1)
+Executing f1(0)
+Executing f1(1)
+Executing f1(2)
+Executing f1(3)
+Executing f1(-2)
+Executing f1(-3)
+Executing f1(40)
+```
+<p class="run-info">Compiled and executed on 2026-12-07 10:38 from ff11fd2.</p>
+<!-- SNIPPET:END -->
+
+{{< a_noter >}}
+Sauf derrière **`sizeof`** ou **`&`**, le nom d'une fonction est converti automatiquement en pointeur sur cette fonction. **`*f1`** déréférence ce pointeur, ce qui redonne la fonction, aussitôt reconvertie en pointeur : on peut empiler les **`*`** autant qu'on veut. **`&&f1`** ne compile pas : **`&f1`** est une valeur calculée, pas une variable rangée en mémoire : on ne peut pas prendre son adresse.
 {{< /a_noter >}}
 
 ## Exercices
