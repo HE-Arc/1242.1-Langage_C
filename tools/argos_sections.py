@@ -1,7 +1,9 @@
-"""Generate the "ARGOS" section of chapters 1-10 (content/docs/cours/ChapitreNNCours.md).
+"""Generate the "ARGOS" section of chapters 1-11 (content/docs/cours/ChapitreNNCours.md).
 
 Each chapter gets the ARGOS exercises published in HE-Arc/ARGOS and part of the course
 learning path, whose skills are all introduced by that chapter (table: tools/argos_chapters.json).
+Exception: "chapter_overrides" of the table ({ID: chapter}) forces the chapter of an exercise
+whose notion has no skill key.
 Within a chapter, exercises are sorted by difficulty (easy, medium, hard), then by their
 position in the course learning path (pedagogical progression), then by ID.
 
@@ -154,6 +156,7 @@ def update(argos_all: Path = DEFAULT_ARGOS_ALL, ref: str = "origin/main", check:
         cat = load_catalogue(argos_all)
         argos = argos_all / "ARGOS"
         per_chapter = {c: [] for c in table["chapters_with_section"]}
+        overrides = table.get("chapter_overrides", {})
         rank = progression(argos, ref, table["learning_path"])
         for name in published(argos, ref):
             if name not in rank:
@@ -161,7 +164,7 @@ def update(argos_all: Path = DEFAULT_ARGOS_ALL, ref: str = "origin/main", check:
             ex_id = name[3:7]
             if ex_id not in cat:
                 raise ArgosError(f"{name} is published but missing from the catalogue")
-            ch = chapter_of(cat[ex_id], table)
+            ch = overrides.get(ex_id) or chapter_of(cat[ex_id], table)
             if ch in per_chapter:
                 readme = git(argos, "show", f"{ref}:{EXERCISES}/{name}/README.fr.md")
                 per_chapter[ch].append((name, title_of(readme, name), cat[ex_id]["diff"]))

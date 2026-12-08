@@ -703,7 +703,6 @@ Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à 
 - 🟢 [0033 — Swap Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0033_SwapPtr/README.fr.md)
 - 🟢 [0110 — Minmax](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0110_Minmax/README.fr.md)
 - 🟢 [0190 — Reverse Inplace Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0190_ReverseInplacePtr/README.fr.md)
-- 🟡 [0035 — Reset Pointer](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0035_ResetPointer/README.fr.md)
 - 🟡 [0184 — Deref Modify](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0184_DerefModify/README.fr.md)
 - 🟡 [0185 — Array Sum Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0185_ArraySumPtr/README.fr.md)
 - 🟡 [0186 — Find Max Ptr](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0186_FindMaxPtr/README.fr.md)

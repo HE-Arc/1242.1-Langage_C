@@ -1,8 +1,11 @@
 {
-  "_comment": "Chapter where each ARGOS skill is introduced. An exercise goes to the chapter of its latest skill; 'without' prototype exercises go to chapter >= min_chapter_without_prototype. null = not taught in the course. See KBs note argos-chapitres-competences.",
+  "_comment": "Chapter where each ARGOS skill is introduced. An exercise goes to the chapter of its latest skill; 'without' prototype exercises go to chapter >= min_chapter_without_prototype. null = not taught in the course. 'chapter_overrides' forces the chapter of an exercise whose notion has no skill key (0035: int **, pointer to pointer, taught in 11.1). See KBs note argos-chapitres-competences.",
   "min_chapter_without_prototype": 6,
   "learning_path": "HE-Arc_1242.1_C.json",
-  "chapters_with_section": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "chapters_with_section": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  "chapter_overrides": {
+    "0035": 11
+  },
   "skills": {
     "basics": 1,
     "arithmetic_operators": 1,
@@ -31,6 +34,8 @@
     "dynamic_allocation": 10,
     "dynamic_allocation_2d": 10,
     "arrays_of_pointers": 10,
+    "arrays_2d_parameters": 11,
+    "variadic_functions": 11,
     "function_pointers": 11,
     "pointers_to_structs": 12,
     "typedef_enum_union": 12,
