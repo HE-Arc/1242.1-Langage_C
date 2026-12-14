@@ -5,214 +5,368 @@ weight: 31
 ---
 # Chapitre 12 : solutions
 
-## Solutions
-{{< pdf src="/pdfs/1242.1.12_StructuresEtType_Correction.pdf" >}}
+## Solutions exercices
 
-### `Exercice1`
+### `1242.1_12.01_StructuresAndTypes`
+
+<!-- SNIPPET:BEGIN source_file=Exercice1.c id=1242.1_Exercices_12.01_StructuresAndTypes_Exercice1.c -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `Exercice1.c`**
+
 ```c
-//
-// Author: OHU
-// Date: 2014
 #include <stdio.h>
 
-// NOTE: keep French to stick to exercice.
-
-// Il faut rendre le nouveau type "struct essai" visible dans tout le code
-// pour cela on le met ici au debut du code source HORS des fonctions (port�e globale)
-struct essai
+// Declared outside any function, so that every function can use the type
+struct sample
 {
 	int n;
-	float x;
+	double x;
 };
 
-// prototypes des fonctions
-void Afficher(struct essai);
-void RAZ(struct essai *);  // on doit avoir l'adresse (un pointeur sur) l'argument pour modifier son contenu
+void display_sample(struct sample sample);
+void reset_sample(struct sample *ptr_sample);
 
 int main(void)
 {
-	struct essai maVariable;    // declaration d'une VARIABLE maVariable  de type     struct essai
-	maVariable.n = 13;
-	maVariable.x = -8.99;
+	struct sample sample = {13, -8.99};
 
-	Afficher(maVariable);
-	RAZ(&maVariable);
-	Afficher(maVariable);
+	display_sample(sample);
+	reset_sample(&sample);
+	display_sample(sample);
 
 	return 0;
 }
 
-void Afficher(struct essai toto)
+void display_sample(struct sample sample)
 {
-	printf("champ n: %d\n", toto.n);   // toto est une variable, avec l'operateur .  on accede a son champ n
-	printf("champ x: %f\n", toto.x);
+	printf("n: %d\n", sample.n);
+	printf("x: %lf\n", sample.x);
 }
 
-void RAZ(struct essai *ptrToto)        // on doit avoir l'adresse (un pointeur sur l'argument) pour modifier son contenu
+// The address is needed to modify the caller's variable
+void reset_sample(struct sample *ptr_sample)
 {
-	ptrToto->n = 0;     // on accede au champ de la variable pointee par ptrToto avec l'operateur d'indirection  ->
-	ptrToto->x = 0.0;
-	(*ptrToto).x = 0.0;   // est aussi correct
+	ptr_sample->n = 0;
+	ptr_sample->x = 0.0; // same as (*ptr_sample).x = 0.0;
 }
 ```
+<!-- SNIPPET:END -->
 
-### `Exercice2`
+<!-- SNIPPET:BEGIN source_file=Exercice2.c id=1242.1_Exercices_12.01_StructuresAndTypes_Exercice2.c -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `Exercice2.c`**
+
 ```c
 #include <stdio.h>
 
-// NOTE: keep French and coding style to stick to exercices
-
-// On définit ici le type "struct Personne" pour le type "struct Famille"
-struct Personne
+struct Person
 {
-	char *prenom; // plus flexible que char prenom[32] par exemple
-	unsigned short  age;
+	char *first_name;
+	int age;
 };
 
-struct Famille
+struct Family
 {
-	char *nom;
-	struct Personne pere;
-	struct Personne mere;
-	struct Personne fils;
-	struct Personne fille;
+	char *name;
+	struct Person mother;
+	struct Person father;
+	struct Person daughter;
+	struct Person son;
 };
 
-// prototypes des fonctions
-void affichageAgeTotal(struct Famille);
-void unAnDePlus(struct Famille *);
+void display_total_age(struct Family family);
+void add_one_year(struct Family *ptr_family);
 
 int main(void)
 {
-	// déclaration et initialisation d'une VARIABLE de type struct Famille
-	struct Famille uneFamille =
-	{
-			"Dupont",     	//champ nom de la Famille
-			{"Jean", 38}, 	//champ pere (struct imbriquée --> accolade imbriquée)
-			{"Eva",  36}, 	//champ mere
-			{"Emma", 8},
-			{"Kevin",4}
+	struct Family dupont = {
+		"Dupont",
+		{"Eva", 36},
+		{"Jean", 38},
+		{"Emma", 8},
+		{"Kevin", 4},
 	};
 
-	affichageAgeTotal(uneFamille); 	//appel avec la variable en argument
-	unAnDePlus(&uneFamille);       	//appel avec l'adresse de uneFamille
-	affichageAgeTotal(uneFamille);
+	display_total_age(dupont);
+	add_one_year(&dupont);
+	display_total_age(dupont);
 
-	printf("La famille %s ", uneFamille.nom);
-	printf("occupe %d octets\n", sizeof(uneFamille));
+	printf("The %s family uses %zu bytes\n", dupont.name, sizeof(dupont));
 
 	return 0;
 }
-/* la structure passee en argument par main() est copiee. Si la
-	 structure est grande, il est plus rapide de passer son adresse */
-void affichageAgeTotal(struct Famille copie)
+
+// The structure is copied: for a large structure, passing its address is faster
+void display_total_age(struct Family family)
 {
-	int ageTotal = copie.pere.age + copie.mere.age +
-		copie.fils.age + copie.fille.age;
-	printf("L'age total de la famille %s est de %d ans\n", copie.nom, ageTotal);
+	int total_age = family.mother.age + family.father.age + family.daughter.age + family.son.age;
+	printf("%s %d\n", family.name, total_age);
 }
 
-// on doit avoir l'adresse (un pointeur sur) l'argument pour modifier son contenu
-void unAnDePlus(struct Famille *ptrSurFamille)
+void add_one_year(struct Family *ptr_family)
 {
-	// puisque l'on a un pointeur, il faut employer l'opérateur ->
-
-	ptrSurFamille->pere.age++;    // ou (*ptrSurFamille).pere.age++;
-	ptrSurFamille->mere.age++;    // ou (*ptrSurFamille).mere.age++;
-	ptrSurFamille->fils.age++;    // ou ...
-	ptrSurFamille->fille.age++;
+	ptr_family->mother.age++;
+	ptr_family->father.age++;
+	ptr_family->daughter.age++;
+	ptr_family->son.age++;
 }
 ```
+<!-- SNIPPET:END -->
 
-### `Exercice3`
+<!-- SNIPPET:BEGIN source_file=Exercice3.c id=1242.1_Exercices_12.01_StructuresAndTypes_Exercice3.c -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `Exercice3.c`**
+
 ```c
 #include <stdio.h>
-
-// NOTE: keep French to keep to exercice.
 
 typedef struct
 {
-	float reelle;
-	float imaginaire;
-} ComplexeTy;
+	double real;
+	double imaginary;
+} ComplexTy;
 
-// Prototypes des fonctions
-ComplexeTy saisie(void);
-ComplexeTy somme_complexe(ComplexeTy a, ComplexeTy b);
-ComplexeTy difference_complexe(ComplexeTy a, ComplexeTy b);
-void affiche_complexe(ComplexeTy c);
+ComplexTy read_complex(void);
+ComplexTy add_complex(ComplexTy a, ComplexTy b);
+ComplexTy subtract_complex(ComplexTy a, ComplexTy b);
+void display_complex(ComplexTy c);
 
 int main(void)
 {
-	ComplexeTy c1, c2, resultat;
-	c1 = saisie();
-	c2 = saisie();
+	ComplexTy c1, c2, result;
 
-	resultat = somme_complexe(c1, c2);
+	c1 = read_complex();
+	c2 = read_complex();
 
-	printf("\nSomme des deux nombres      : ");
-	affiche_complexe(resultat);
-	resultat = difference_complexe(c1, c2);
-	printf("\nDifference des deux nombres : ");
-	affiche_complexe(resultat);
+	result = add_complex(c1, c2);
+	printf("\nSum of the two numbers        : ");
+	display_complex(result);
+
+	result = subtract_complex(c1, c2);
+	printf("\nDifference of the two numbers : ");
+	display_complex(result);
 
 	return 0;
 }
 
-ComplexeTy saisie(void)
+ComplexTy read_complex(void)
 {
+	const int nb_expected_values = 2;
 	int status = 0;
-	const int nbExpectedValues = 2;
-	ComplexeTy nouveau;
+	ComplexTy c;
+
 	do
 	{
-		printf("Donner la valeur d'un nombre complexe (r,i): ");
-		status = scanf("(%f,%f)", &nouveau.reelle, &nouveau.imaginaire);
+		printf("Enter a complex number (r,i): ");
+		status = scanf("(%lf,%lf)", &c.real, &c.imaginary);
 
-		// IMPORTANT: fflush(stdin) does not always work!
-		// It is strongly advised NOT to use it
-		// fflush(stdin);
-		// Instead, empty the buffer "manually"
+		// Empty the rest of the line: fflush(stdin) is undefined behaviour
+		int ch;
+		do
 		{
-			int c;
-			do
-			{
-				c = getchar();
-			} while (c != '\n' && c != EOF);
-		}
+			ch = getchar();
+		} while (ch != '\n' && ch != EOF);
 
-		// BIIIP to let user know when there is a problem
-		if (status != nbExpectedValues)
+		if (status != nb_expected_values)
 		{
 			printf("\a");
 		}
-	} while (status != nbExpectedValues);
-
-	return nouveau;       // COPIE de la variable renvoyée au main
-}
-
-ComplexeTy somme_complexe(ComplexeTy a, ComplexeTy b)
-{
-	ComplexeTy c;
-
-	c.reelle = a.reelle + b.reelle;
-	c.imaginaire = a.imaginaire + b.imaginaire;
+	} while (status != nb_expected_values);
 
 	return c;
 }
 
-ComplexeTy difference_complexe(ComplexeTy a, ComplexeTy b)
+ComplexTy add_complex(ComplexTy a, ComplexTy b)
 {
-	ComplexeTy c;
+	ComplexTy c;
 
-	c.reelle = a.reelle - b.reelle;
-	c.imaginaire = a.imaginaire - b.imaginaire;
+	c.real = a.real + b.real;
+	c.imaginary = a.imaginary + b.imaginary;
 
 	return c;
 }
 
-void affiche_complexe(ComplexeTy c)
+ComplexTy subtract_complex(ComplexTy a, ComplexTy b)
 {
-	printf("(%f,%f)\n", c.reelle, c.imaginaire);
+	ComplexTy c;
+
+	c.real = a.real - b.real;
+	c.imaginary = a.imaginary - b.imaginary;
+
+	return c;
+}
+
+void display_complex(ComplexTy c)
+{
+	printf("(%lf, %lf)\n", c.real, c.imaginary);
 }
 ```
+<!-- SNIPPET:END -->
+
+### `1242.1_12.02_LinkedList` (exercice 5)
+
+<!-- SNIPPET:BEGIN source_file=list.h id=1242.1_Exercices_12.02_LinkedList_list.h -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `list.h`**
+
+```c
+// Header-only module: declarations AND definitions
+#ifndef LIST_H
+#define LIST_H
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct node
+{
+	int value;
+	struct node *ptr_next; // the typedef Node does not exist yet on this line
+} Node;
+
+typedef struct list
+{
+	Node *ptr_first;
+	Node *ptr_last;
+} List;
+
+List list_init(void);
+void list_display(List list);
+void list_inc(List list);
+void list_free(List *list);
+void list_add_node(List *list, int value);
+
+List list_init(void)
+{
+	List list = {NULL, NULL};
+	const int nb_expected_values = 1;
+	int status = 0;
+	int value;
+
+	printf("Enter numbers. Enter 0 to end the list.\n");
+
+	do
+	{
+		status = scanf(" %d", &value);
+
+		// Empty the rest of the line: fflush(stdin) is undefined behaviour
+		int ch;
+		do
+		{
+			ch = getchar();
+		} while (ch != '\n' && ch != EOF);
+
+		if (status != nb_expected_values)
+		{
+			printf("\a");
+		}
+		else if (value != 0)
+		{
+			list_add_node(&list, value);
+		}
+	} while (status != nb_expected_values || value != 0);
+
+	return list;
+}
+
+void list_add_node(List *list, int value)
+{
+	Node *elem = malloc(sizeof(Node));
+	if (elem == NULL)
+	{
+		return;
+	}
+
+	elem->value = value;
+	elem->ptr_next = NULL;
+
+	if (list->ptr_first == NULL)
+	{
+		list->ptr_first = elem;
+		list->ptr_last = elem;
+	}
+	else if (value > 0)
+	{
+		elem->ptr_next = list->ptr_first;
+		list->ptr_first = elem;
+	}
+	else
+	{
+		list->ptr_last->ptr_next = elem;
+		list->ptr_last = elem;
+	}
+}
+
+void list_display(List list)
+{
+	Node *p = list.ptr_first;
+	while (p != NULL)
+	{
+		printf("%d ", p->value);
+		p = p->ptr_next;
+	}
+	printf("\n");
+}
+
+void list_inc(List list)
+{
+	Node *p = list.ptr_first;
+	while (p != NULL)
+	{
+		p->value++;
+		p = p->ptr_next;
+	}
+}
+
+void list_free(List *list)
+{
+	Node *current = list->ptr_first;
+	while (current != NULL)
+	{
+		Node *next = current->ptr_next;
+		free(current);
+		current = next;
+	}
+
+	list->ptr_first = NULL;
+	list->ptr_last = NULL;
+}
+#endif
+```
+<!-- SNIPPET:END -->
+
+<!-- SNIPPET:BEGIN source_file=main.c id=1242.1_Exercices_12.02_LinkedList_main.c -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `main.c`**
+
+```c
+#define _CRT_SECURE_NO_WARNINGS 1
+#include "list.h"
+
+int main(void)
+{
+	List list = list_init();
+	list_display(list);
+	list_inc(list);
+	list_display(list);
+	list_free(&list);
+	list_display(list);
+
+	return 0;
+}
+```
+<!-- SNIPPET:END -->

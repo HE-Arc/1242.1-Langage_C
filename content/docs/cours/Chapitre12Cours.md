@@ -1,14 +1,14 @@
 ---
-title: "12. Structures II"
+title: "12. Listes chaînées"
 weight: 11
 ---
 
-# CHAPITRE 12 : Structures et types composés
+# CHAPITRE 12 : Listes chaînées
 
 ## Slides
-{{<slides "https://he-arc.github.io/1242.1-Langage_C-SLIDES/12_StructuresEtType.html">}}
+{{<slides "https://he-arc.github.io/1242.1-Langage_C-SLIDES/12_ListesChainees.html">}}
 
-[Version imprimable (faire CTRL+P)](https://he-arc.github.io/1242.1-Langage_C-SLIDES/12_StructuresEtType.html?print-pdf)
+[Version imprimable (faire CTRL+P)](https://he-arc.github.io/1242.1-Langage_C-SLIDES/12_ListesChainees.html?print-pdf)
 
 ## Squelette à remplir
 {{<a_faire>}}
@@ -24,29 +24,30 @@ Remplir le squelette suivant au fur et à mesure du cours.
 ```c
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdarg.h>
 
 // CHAPTER 12
 int main(void)
 {
-	// 1) Declare a structure using typedef
+	// 1) Declare a pointer to a structure.
+	// Access its members with the -> operator and with (*ptr).member
 
-  // 2) Allocate a pointer to such a structure.
-  // Access to its members (using -> operator and (*the_struct).the_member)
+	// 2) Pass a structure to a function by value, then by address.
+	// Check which version can modify the structure.
 
-  // 3) Assign a structure to another one.
-  // Check that we can actually assign structures containing strings, while we cannot copy strings directly.
+	// 3) Write a function that allocates a structure with malloc and returns its address
 
-  // 4) Experiment with structures and pointers to structures passed as parameters to functions, and returned from a function.
+	// 4) Declare a node structure that points to the next node, using typedef
 
-  // 5) Bitfields: not much to experiment with
+	// 5) Create and experiment with enums, with and without typedef
 
-  // 6) Unions: not much to experiment with
+	// 6) Linked list: set the pointer to the first node to NULL
 
-  // 7) Create and experiment with enums
+	// 7) Add a few nodes at the beginning of the list
 
-  // 8) Experiment with typedef for enums and functions pointers
-	
+	// 8) Display the list
+
+	// 9) Free all the nodes
+
 	return 0;
 }
 ```
@@ -54,73 +55,13 @@ int main(void)
 
 ## Exemples
 
-### 12.01 : comment copier une structure qui contient une chaîne ?
-<!-- SNIPPET:BEGIN source_file=01_Structure.c id=1242.1_Exemples_12_StructuresEtTypes_01_Structure.c run=true -->
+### 12.01 : peut-on retourner l'adresse d'une structure locale ?
+<!-- SNIPPET:BEGIN source_file=main.c id=1242.1_Exemples_12.01_StructureReturn_main.c -->
 <!--
   GENERATED FILE — DO NOT EDIT.
   This block is automatically regenerated.
 -->
-**Code source : `01_Structure.c`**
-
-```c
-#include <stdio.h>
-#include <string.h>
-
-struct patient_file
-{
-	char name[25];
-	int age;
-	float height, weight;
-};
-
-int main(void)
-{
-	struct patient_file patient_a = { "Dupont", 25, 180.0f, 85.0f };
-	struct patient_file patient_b;
-
-	printf("patient_a.name: %s\n", patient_a.name);
-
-	patient_b = patient_a;
-	printf("patient_b.name: %s\n", patient_b.name);
-
-	strcpy(patient_a.name, "Toto");
-	printf("patient_a.name: %s\n", patient_a.name);
-	printf("patient_b.name: %s\n", patient_b.name);
-
-	// ERROR: arrays cannot be assigned, we should use strcpy here
-	// patient_a.name = patient_b.name;
-	patient_a.age = 2 * patient_b.age;
-	printf("patient_a.age: %d\n", patient_a.age);
-
-	return 0;
-}
-```
-
-**Compilation et exécution**
-
-```terminal
-$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 01_Structure.exe 01_Structure.c
-$ ./01_Structure.exe
-patient_a.name: Dupont
-patient_b.name: Dupont
-patient_a.name: Toto
-patient_b.name: Dupont
-patient_a.age: 50
-```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
-<!-- SNIPPET:END -->
-
-{{< a_noter >}}
-**`patient_b = patient_a`** recopie tout le contenu de la structure, tableau **`name`** compris : modifier ensuite **`patient_a.name`** avec **`strcpy`** ne change pas **`patient_b.name`**. Un tableau seul, en revanche, ne peut pas être affecté avec **`=`**.
-{{< /a_noter >}}
-
-### 12.02 : peut-on retourner l'adresse d'une structure locale ?
-<!-- SNIPPET:BEGIN source_file=02_StructureReturn.c id=1242.1_Exemples_12_StructuresEtTypes_02_StructureReturn.c -->
-<!--
-  GENERATED FILE — DO NOT EDIT.
-  This block is automatically regenerated.
--->
-**Code source : `02_StructureReturn.c`**
+**Code source : `main.c`**
 
 ```c
 #include <stdio.h>
@@ -131,7 +72,7 @@ struct patient_file
 {
 	char name[25];
 	int age;
-	float height, weight;
+	double height, weight;
 };
 
 // 2 functions returning an address to a structure:
@@ -170,7 +111,7 @@ struct patient_file *function1(void)
 
 struct patient_file *function2(void)
 {
-	struct patient_file patient = { "Dupont", 25, 180.0f, 85.0f };
+	struct patient_file patient = { "Dupont", 25, 180.0, 85.0 };
 	struct patient_file *ptr;
 	ptr = &patient;
 	printf("%s\n", ptr->name);
@@ -190,165 +131,208 @@ struct patient_file *function2(void)
 **`function2`** retourne l'adresse de **`patient`**, une variable locale qui n'existe plus après le retour de la fonction. Lire **`ptr_patient_b->name`** dans **`main`** est un comportement indéfini (UB) : l'affichage change d'une exécution à l'autre, c'est pourquoi cet exemple n'est pas exécuté ici. **`function1`**, elle, retourne l'adresse d'une structure allouée avec **`malloc`** (chapitre 10), qui reste valide jusqu'au **`free`**.
 {{< /attention >}}
 
-### 12.03 : que se passe-t-il quand une valeur dépasse la taille d'un champ de bits ?
-<!-- SNIPPET:BEGIN source_file=03_BitFields.c id=1242.1_Exemples_12_StructuresEtTypes_03_BitFields.c run=true cflags="-Wno-error=overflow" -->
+### 12.02 : comment construire et afficher une liste chaînée de noms ?
+Le module **`list`** est séparé en deux fichiers (chapitre 07) : **`list.h`** déclare le type **`Node`** et les fonctions, **`list.c`** les définit. Les pointeurs **`ptr_first`** et **`ptr_last`** sont **`static`** : seules les fonctions de **`list.c`** y ont accès.
+
+<!-- SNIPPET:BEGIN source_file=list.h id=1242.1_Exemples_12.02_ListeChainee_list.h -->
 <!--
   GENERATED FILE — DO NOT EDIT.
   This block is automatically regenerated.
 -->
-**Code source : `03_BitFields.c`**
+**Code source : `list.h`**
 
 ```c
-#include <stdio.h>
+#ifndef LIST_H
+#define LIST_H
 
-// Structure of bitfields (43 bits)
-// So 6 bytes in total normally!
-// But data are aligned onto 4 bytes so total size is 8 bytes.
-struct bitfield
+#define NAME_SIZE 20
+
+typedef struct node
 {
-	int i : 3;
-	int j : 10;
-	int k : 30;
-};
+	char name[NAME_SIZE];
+	struct node *ptr_next; // Need to use this form as typedef is not defined yet at that line
+} Node;
 
-// Test alignment
-struct bitfieldshort
-{
-	int i : 1;
-	int j : 1;
-	int k : 1;
-};
+bool list_init(void);
+bool list_add_node(void);
+void list_display(void);
+void list_free(void);
 
-int main(void)
-{
-	struct bitfield bf;
-	bf.i = 8; // In binary: 1000
-	          // But we only reserved 3 bits!
-	          // The additional bit is discarded.
-	bf.j = 2;
-	bf.k = 3;
-
-	printf("sizeof(bf) : %d\n", (int)sizeof(bf));
-	printf("sizeof(struct bitfield) : %d\n", (int)sizeof(struct bitfield));
-	printf("bf.i = %d\n", bf.i);
-	printf("bf.j = %d\n", bf.j);
-	printf("bf.k = %d\n", bf.k);
-
-	printf("sizeof(bitfieldshort) : %d\n", (int)sizeof(struct bitfieldshort));
-
-	return 0;
-}
+#endif
 ```
-
-**Compilation et exécution**
-
-```terminal
-$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -Wno-error=overflow -o 03_BitFields.exe 03_BitFields.c
-03_BitFields.c: In function 'main':
-03_BitFields.c:24:16: warning: overflow in conversion from 'int' to 'signed char:3' changes value from '8' to '0' [-Woverflow]
-   24 |         bf.i = 8; // In binary: 1000
-      |                ^
-$ ./03_BitFields.exe
-sizeof(bf) : 8
-sizeof(struct bitfield) : 8
-bf.i = 0
-bf.j = 2
-bf.k = 3
-sizeof(bitfieldshort) : 4
-```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
 <!-- SNIPPET:END -->
 
-{{< a_noter >}}
-**`i`** est un champ signé de 3 bits : **`8`** (**`1000`** en binaire) ne tient pas, seuls les 3 bits de poids faible sont gardés et **`bf.i`** vaut **`0`**. gcc le signale (**`-Woverflow`**). La taille d'une structure de champs de bits dépend du compilateur.
-{{< /a_noter >}}
-
-### 12.04 : comment les membres d'une union partagent-ils la même mémoire ?
-<!-- SNIPPET:BEGIN source_file=04_Union.c id=1242.1_Exemples_12_StructuresEtTypes_04_Union.c run=true -->
+<!-- SNIPPET:BEGIN source_file=list.c id=1242.1_Exemples_12.02_ListeChainee_list.c -->
 <!--
   GENERATED FILE — DO NOT EDIT.
   This block is automatically regenerated.
 -->
-**Code source : `04_Union.c`**
+**Code source : `list.c`**
 
 ```c
+#include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-union Union1
-{
-	int i;
-	float f;
-};
+#include "list.h"
 
-union Union2
-{
-	short s;
-	char c[2];
-};
+static Node *ptr_first = NULL;
+static Node *ptr_last = NULL;
 
-union Union3
+static void flush_stdin(void);
+
+bool list_init(void)
 {
-	int integer;
-	char n[4];
-};
+	int choice;
+
+	do
+	{
+		if (!list_add_node())
+		{
+			return false;
+		}
+
+		printf("Add a new name (Y/N)? ");
+		choice = getchar();
+		if (choice != '\n')
+		{
+			flush_stdin();
+		}
+	} while (toupper(choice) == 'Y');
+
+	return true;
+}
+
+bool list_add_node(void)
+{
+	Node *elem = malloc(sizeof(Node));
+	if (elem == NULL)
+	{
+		printf("ERROR: not enough memory!\n");
+		return false;
+	}
+
+	printf("Enter a new name: ");
+	if (fgets(elem->name, sizeof(elem->name), stdin) == NULL)
+	{
+		free(elem);
+		return false;
+	}
+	// Check if we got a '\n'. If yes, remove trailing '\n'. If not, the name was too long: empty buffer
+	if (strchr(elem->name, '\n'))
+	{
+		elem->name[strcspn(elem->name, "\n")] = 0;
+	}
+	else
+	{
+		flush_stdin();
+	}
+	elem->ptr_next = NULL;
+
+	if (ptr_last == NULL) // Is the list empty?
+	{
+		ptr_first = elem;
+	}
+	else
+	{
+		ptr_last->ptr_next = elem;
+	}
+	ptr_last = elem;
+
+	return true;
+}
+
+void list_display(void)
+{
+	Node *p = ptr_first;
+	if (p == NULL)
+	{
+		printf("The list is empty\n");
+	}
+	else
+	{
+		printf("\nList content: \n");
+		while (p != NULL)
+		{
+			printf("%s\n", p->name);
+			p = p->ptr_next;
+		}
+	}
+}
+
+void list_free(void)
+{
+	Node *p = ptr_first;
+	while (p != NULL)
+	{
+		// Save the next node first: after free(p), reading p->ptr_next is undefined behavior
+		Node *next = p->ptr_next;
+		free(p);
+		p = next;
+	}
+	ptr_first = NULL;
+	ptr_last = NULL;
+}
+
+static void flush_stdin(void)
+{
+	int c;
+	do
+	{
+		c = getchar();
+	} while (c != '\n' && c != EOF);
+}
+```
+<!-- SNIPPET:END -->
+
+<!-- SNIPPET:BEGIN source_file=main.c id=1242.1_Exemples_12.02_ListeChainee_main.c -->
+<!--
+  GENERATED FILE — DO NOT EDIT.
+  This block is automatically regenerated.
+-->
+**Code source : `main.c`**
+
+```c
+#include <stdlib.h>
+
+#include "list.h"
 
 int main(void)
 {
-	union Union1 u;
-	u.f = 1.2f;
-
-	printf("u.f = %f\n", u.f);
-	printf("u.i (Hex.) = %x\n", u.i);
-	printf("u.i (Dec.) = %d\n\n", u.i);
-
-	union Union2 u2;
-	u2.s = 64;
-	printf("u2.s = %d, u2.c[0] = %d, u2.c[1] = %d\n", u2.s, u2.c[0], u2.c[1]);
-
-	u2.c[0] = 'A';
-	u2.c[1] = 'B';
-	printf("u2.s = %d, u2.c[0] = %d, u2.c[1] = %d\n", u2.s, u2.c[0], u2.c[1]);
-
-	union Union3 u3;
-	u3.integer = 0x04030201;
-	printf("\n\nu3.integer = %x\n", u3.integer);
-	printf("u3.n[0], u3.n[1], u3.n[2], u3.n[3] = %d, %d, %d, %d\n", u3.n[0], u3.n[1], u3.n[2], u3.n[3]);
-
-	printf("\nAddresses:\n");
-	printf("\n\n&u3.integer = %p\n", (void *)&u3.integer);
-	printf("&u3.n[0], &u3.n[1], &u3.n[2], &u3.n[3] = %p, %p, %p, %p\n", (void *)&u3.n[0], (void *)&u3.n[1], (void *)&u3.n[2], (void *)&u3.n[3]);
+	if (!list_init())
+	{
+		list_free();
+		return EXIT_FAILURE;
+	}
+	list_display();
+	list_free();
 
 	return 0;
 }
 ```
+<!-- SNIPPET:END -->
 
 **Compilation et exécution**
 
 ```terminal
-$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o 04_Union.exe 04_Union.c
-$ ./04_Union.exe
-u.f = 1.200000
-u.i (Hex.) = 3f99999a
-u.i (Dec.) = 1067030938
+$ gcc -Wall -Wextra -Wpedantic -Werror -std=c23 -o main.exe main.c list.c
+$ ./main.exe
+Enter a new name: Anne
+Add a new name (Y/N)? Y
+Enter a new name: Blaise
+Add a new name (Y/N)? Y
+Enter a new name: Charles
+Add a new name (Y/N)? N
 
-u2.s = 64, u2.c[0] = 64, u2.c[1] = 0
-u2.s = 16961, u2.c[0] = 65, u2.c[1] = 66
-
-
-u3.integer = 4030201
-u3.n[0], u3.n[1], u3.n[2], u3.n[3] = 1, 2, 3, 4
-
-Addresses:
-
-
-&u3.integer = 000000DEBA7FF6A4
-&u3.n[0], &u3.n[1], &u3.n[2], &u3.n[3] = 000000DEBA7FF6A4, 000000DEBA7FF6A5, 000000DEBA7FF6A6, 000000DEBA7FF6A7
+List content:
+Anne
+Blaise
+Charles
 ```
-<p class="run-info">Compiled and executed on 2026-11-17 17:18 from 375c38a.</p>
-<!-- SNIPPET:END -->
 
 {{< a_noter >}}
-Tous les membres d'une union commencent à la même adresse : **`u.i`** montre les bits du **`float`** **`1.2`** (**`0x3f99999a`**, format IEEE 754), et **`u3.n[0]`** vaut **`1`** parce que le processeur range l'octet de poids faible en premier (*little endian*). Les adresses affichées changent d'une exécution à l'autre.
+Chaque nœud est ajouté **en fin de liste** (**`ptr_last`**) : les noms s'affichent dans l'ordre de saisie. **`fgets`** lit directement dans **`elem->name`**, avec sa taille : un nom trop long est tronqué à 19 caractères et le reste de la ligne est vidé par **`flush_stdin`**. Si **`malloc`** échoue, **`list_add_node`** retourne **`false`** et **`main`** quitte avec **`EXIT_FAILURE`** ; dans tous les cas, **`list_free`** libère chaque nœud avant la fin.
 {{< /a_noter >}}
 
 ## Exercices
@@ -359,36 +343,32 @@ Compléter le programme suivant :
 ```c
 #include <stdio.h>
 
-// NOTE: keep French to stick to exercice.
-
-// Il faut rendre le nouveau type "struct essai" visible dans tout le code
-// pour cela on le met ici au debut du code source HORS des fonctions (portée globale)
-struct essai
+// Declared outside any function, so that every function can use the type
+struct sample
 {
-  int n;
-  float x;
+	int n;
+	double x;
 };
 
-// TODO: prototypes des fonctions
+// TODO: function prototypes
 
 int main(void)
 {
-  // TODO: déclarer une variable toto et l'initialiser
+	// TODO: declare a variable sample and initialize it
 
-  Afficher(toto);
-  // TODO: passer toto pour qu'il soit modifié
-  RAZ(...);
-  Afficher(toto);
+	display_sample(sample);
+	// TODO: pass sample so that it can be modified
+	reset_sample(...);
+	display_sample(sample);
 
-  return 0;
+	return 0;
 }
 
-// TODO: définitions des fonctions
-
+// TODO: function definitions
 ```
 
-- Écrire une fonction afficher qui affiche les différents champs de la structure passée en argument.
-- Écrire une fonction nommée **`RAZ`** permettant de remettre à zéro les 2 champs d'une structure de ce type.
+- Écrire une fonction **`display_sample`** qui affiche les différents champs de la structure passée en argument.
+- Écrire une fonction **`reset_sample`** qui remet à zéro les 2 champs d'une structure de ce type.
 La transmission de l'argument doit se faire par adresse.
 
 ### Exercice 2
@@ -396,31 +376,31 @@ La transmission de l'argument doit se faire par adresse.
 Il ne faut pas utiliser de variables globales !
 {{< /attention >}}
 
-a) Déclarer les structures **`Personne`** et **`Famille`** adéquates pour mémoriser les informations suivantes: 
-- Nom de famille 
-- Mere(*)
-- Pere(*)
-- Fille(*)
-- Fils(*)
+a) Déclarer les structures **`Person`** et **`Family`** adéquates pour mémoriser les informations suivantes :
+- Nom de famille
+- Mère (*)
+- Père (*)
+- Fille (*)
+- Fils (*)
 
-(*) **`Personne`** ayant un prénom et un âge (entier)
+(*) **`Person`** ayant un prénom et un âge (entier)
 
 b) Déclarer une variable pour la famille Dupont et l'initialiser d'après cette photo de famille :
 {{< figure src="/images/FamilleDupont.png#center" >}}
 
-c) Réaliser et tester une fonction **`AfficheAgeTotal`** qui affichera la somme des âges des membres d'une famille.
+c) Réaliser et tester une fonction **`display_total_age`** qui affichera la somme des âges des membres d'une famille.
 
 **Exemple :**
 ```terminal
 Dupont 86
 ```
 
-d) Écrire une fonction **`UnAnDePlus`** qui ajoute un an à chacun des membres d'une famille. Vérifier son bon fonctionnement dans un programme.
+d) Écrire une fonction **`add_one_year`** qui ajoute un an à chacun des membres d'une famille. Vérifier son bon fonctionnement dans un programme.
 
 e) Afficher la taille en octets de la variable représentant la famille Dupont.
 
 {{< notion_avancee >}}
-f) Réaliser un nouveau projet avec une famille composée d'une mère, d'un père et d'un nombre variable d'enfants auxquels on accèdera par un tableau de pointeurs. Écrire et tester deux fonctions : **`AjouterEnfant(...)`** et **`AfficherFamille(...)`**
+f) Réaliser un nouveau projet avec une famille composée d'une mère, d'un père et d'un nombre variable d'enfants auxquels on accèdera par un tableau de pointeurs. Écrire et tester deux fonctions : **`add_child(...)`** et **`display_family(...)`**
 {{< /notion_avancee >}}
 
 ### Exercice 3
@@ -429,36 +409,85 @@ Compléter le programme donné suivant :
 ```c
 #include <stdio.h>
 
-// NOTE: keep French to keep to exercice.
-
-// TODO: prototypes and declarations
+// TODO: declarations and prototypes
 
 int main(void)
 {
-  ComplexTy c1, c2, resultat;
+	ComplexTy c1, c2, result;
 
-  c1 = saisie();
-  c2 = saisie();
+	c1 = read_complex();
+	c2 = read_complex();
 
-  resultat = somme_complexe(c1, c2);
+	result = add_complex(c1, c2);
+	printf("\nSum of the two numbers        : ");
+	display_complex(result);
 
-  printf("\nSomme des deux nombres      : ");
-  affiche_complexe(resultat);
-  resultat = difference_complexe(c1, c2);
-  printf("\nDifference des deux nombres : ");
-  affiche_complexe(resultat);
+	result = subtract_complex(c1, c2);
+	printf("\nDifference of the two numbers : ");
+	display_complex(result);
 
-  return 0;
+	return 0;
 }
 
 // TODO: definitions
 ```
 
-- Définir le type `ComplexTy` avec 2 membres de type réel : reelle, imaginaire
-- Ajouter le code à `scanf pour que la saisie d'un nombres complexe ne se fasse qu'au format (r,i) et encapsuler ce code dans une fonction `Saisie`.
-- Ajouter les fonctions appelées pour calculer la somme, et la différence de deux nombres complexes.
-- Implémenter une fonction `affiche_complexe(…)` pour afficher un nombre complexe sous la forme `(r, i)`, partie réelle et partie imaginaire.
+- Définir le type `ComplexTy` avec 2 membres de type `double` : `real` et `imaginary`.
+- Écrire le code avec `scanf` pour que la saisie d'un nombre complexe ne se fasse qu'au format `(r,i)` et l'encapsuler dans une fonction `read_complex`.
+- Ajouter les fonctions `add_complex` et `subtract_complex`, qui calculent la somme et la différence de deux nombres complexes.
+- Implémenter une fonction `display_complex(…)` pour afficher un nombre complexe sous la forme `(r, i)`, partie réelle et partie imaginaire.
 
-{{< a_noter>}}
+{{< a_noter >}}
 On demande d'écrire les déclarations et les fonctions manquantes.
-{{< /a_noter>}}
+{{< /a_noter >}}
+
+### Exercice 4
+Écrire un programme qui permet de gérer une liste chaînée.
+
+1. Il faut insérer en début de liste les nombres saisis par l'utilisateur, ceci tant que le nombre entré est différent de 0. Il s’agit de créer un nouveau nœud pour chaque nombre.
+Les nœuds sont toujours insérés en début de liste !
+2. Afficher la liste.
+3. Parcourir la liste et augmenter le contenu de chaque nœud de 1.
+4. Effacer un à un les nœuds en début de liste et libérer la mémoire.
+Utilisez un pointeur sur le premier nœud : `Node *ptr_first;`
+
+### Exercice 5
+Modifier le programme précédent de manière à insérer les nombres positifs en début de liste et les nombres négatifs en fin de liste.
+
+**Indication :** utiliser un second pointeur qui pointe sur le dernier nœud et mettre ces deux pointeurs dans une structure qui corresponde à une liste (`List`).
+
+```c
+typedef struct list
+{
+	Node *ptr_first;
+	Node *ptr_last;
+} List;
+```
+
+La fonction `list_init()` crée une liste vide, y ajoute les nombres saisis et retourne la `List` (par valeur). Les nœuds, eux, sont alloués dynamiquement. `list_free` reçoit l'adresse de la liste, pour libérer les nœuds et remettre ses deux pointeurs à `NULL`.
+
+**Exemple :**
+```c
+int main(void)
+{
+	List list = list_init();
+	list_display(list);
+	list_inc(list);
+	list_display(list);
+	list_free(&list);
+	list_display(list); // empty list
+
+	return 0;
+}
+```
+
+<!-- ARGOS:BEGIN -->
+<!-- GENERATED by tools/argos_sections.py — DO NOT EDIT. -->
+
+## ARGOS
+
+Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à faire après ce chapitre (🟢 facile, 🟡 moyen, 🔴 difficile) :
+
+*Exercices à venir.*
+
+<!-- ARGOS:END -->
