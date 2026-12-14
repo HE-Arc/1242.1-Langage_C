@@ -64,11 +64,11 @@ Calendrier à titre informatif et sujet à modifications.
 | #9  | CHAPITRE 9 : POINTEURS / Séries 9.1 |
 | #10 | CHAPITRE 10 : ALLOCATION DYNAMIQUE / Séries 10.1 |
 | #11 | CHAPITRE 11 : FONCTIONS II / Séries 11.1 |
-| #12 | CHAPITRE 12 : STRUCTURES ET TYPES / Séries 12.1 |
+| #12 | CHAPITRE 12 : LISTES CHAÎNÉES / Séries 12.1 |
 | Vacances | - |
 | Vacances | - |
 | Vacances | - |
-| #13 | CHAPITRE 13 : LISTES CHAÎNÉES / Séries 13.1 |
+| #13 | **RÉVISIONS** |
 | #14 | **ORAUX Groupe 1** |
 | #15 | **ORAUX Groupe 2** |
 
