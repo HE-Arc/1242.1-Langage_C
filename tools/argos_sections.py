@@ -1,4 +1,5 @@
-"""Generate the "ARGOS" section of chapters 1-11 (content/docs/cours/ChapitreNNCours.md).
+"""Generate the "ARGOS" section of the chapters listed in tools/argos_chapters.json
+("chapters_with_section"; content/docs/cours/ChapitreNNCours.md).
 
 Each chapter gets the ARGOS exercises published in HE-Arc/ARGOS and part of the course
 learning path, whose skills are all introduced by that chapter (table: tools/argos_chapters.json).
