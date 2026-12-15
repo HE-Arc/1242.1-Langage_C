@@ -488,6 +488,8 @@ int main(void)
 
 Exercices d'auto-évaluation **[ARGOS]({{< relref "/docs/cours/ARGOS" >}})** à faire après ce chapitre (🟢 facile, 🟡 moyen, 🔴 difficile) :
 
-*Exercices à venir.*
+- 🟡 [0265 — Temperature List Create](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0265_TemperatureListCreate/README.fr.md)
+- 🟡 [0266 — Grade List Update](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0266_GradeListUpdate/README.fr.md)
+- 🔴 [0275 — Student List Delete](https://github.com/HE-Arc/ARGOS/blob/main/.argos/exercises/ex_0275_StudentListDelete/README.fr.md)
 
 <!-- ARGOS:END -->

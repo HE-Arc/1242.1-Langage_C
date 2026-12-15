@@ -39,6 +39,7 @@
     "function_pointers": 11,
     "pointers_to_structs": 12,
     "typedef_enum_union": 12,
+    "linked_lists": 12,
     "recursion": null
   }
 }
